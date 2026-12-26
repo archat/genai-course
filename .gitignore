@@ -1,0 +1,23 @@
+# Secrets & environment files (NEVER commit API keys!)
+.env
+.env.local
+.env.*.local
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Generated HTML site (built automatically by GitHub Actions on deploy;
+# run `python scripts/build_html.py` anytime to preview locally)
+dist/
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 500" width="980" height="500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="980" height="500" rx="14" fill="url(#bgGrad)" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Title -->
+  <text x="490" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">The 4 Execution Tiers of Modern GenAI Systems</text>
+  <text x="490" y="60" text-anchor="middle" font-size="13" fill="#475569">How developer control, harness ownership, and cloud vendor offerings map across layers</text>
+
+  <!-- Left Axis Label -->
+  <text x="26" y="280" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b" transform="rotate(-90 26 280)">INCREASING AUTONOMY &amp; HARNESS ABSTRACTION &#8593;</text>
+
+  <!-- Tier 4 -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="82" width="885" height="86" rx="10" fill="#ffffff" stroke="#8b5cf6" stroke-width="2"/>
+    <rect x="60" y="82" width="180" height="86" rx="10" fill="#f5f3ff"/>
+    <rect x="230" y="82" width="10" height="86" fill="#f5f3ff"/>
+    <line x1="240" y1="82" x2="240" y2="168" stroke="#ddd6fe" stroke-width="1.5"/>
+    <text x="78" y="108" font-size="11" font-weight="800" fill="#7c3aed" letter-spacing="0.6">TIER 4</text>
+    <text x="78" y="130" font-size="15" font-weight="700" fill="#1e1b4b">Code &amp; IDE Agents</text>
+    <text x="78" y="150" font-size="11.5" fill="#5b21b6">Turnkey Agent Harness</text>
+
+    <text x="258" y="106" font-size="12.5" font-weight="700" fill="#0f172a">Built-in Filesystem, Shell, Diff, Sandboxing, Skills, Hooks &amp; Subagents</text>
+    <text x="258" y="126" font-size="12" fill="#475569">You configure rules, MCP servers, skills, and approval boundaries.</text>
+    <text x="258" y="150" font-size="11.5" font-weight="600" fill="#6d28d9">Google: Antigravity IDE, Gemini CLI  |  Anthropic: Claude Code  |  OpenAI: Codex  |  AWS: Kiro/Q  |  MS: Copilot Agent</text>
+  </g>
+
+  <!-- Tier 3 -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="182" width="885" height="86" rx="10" fill="#ffffff" stroke="#0ea5e9" stroke-width="2"/>
+    <rect x="60" y="182" width="180" height="86" rx="10" fill="#f0f9ff"/>
+    <rect x="230" y="182" width="10" height="86" fill="#f0f9ff"/>
+    <line x1="240" y1="182" x2="240" y2="268" stroke="#bae6fd" stroke-width="1.5"/>
+    <text x="78" y="208" font-size="11" font-weight="800" fill="#0284c7" letter-spacing="0.6">TIER 3</text>
+    <text x="78" y="230" font-size="15" font-weight="700" fill="#0c4a6e">Local / Custom SDK</text>
+    <text x="78" y="250" font-size="11.5" fill="#0369a1">Self-Hosted Agent Code</text>
+
+    <text x="258" y="206" font-size="12.5" font-weight="700" fill="#0f172a">Programmable Agent Loops, Hooks, State, MCP &amp; Multi-Agent Orchestration</text>
+    <text x="258" y="226" font-size="12" fill="#475569">Runs on your laptop, container, or Kubernetes; full control over tools &amp; data flow.</text>
+    <text x="258" y="250" font-size="11.5" font-weight="600" fill="#0369a1">Google ADK  |  Claude Agent SDK  |  OpenAI Agents SDK  |  AWS Strands  |  MS Agent Framework  |  LangGraph</text>
+  </g>
+
+  <!-- Tier 2 -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="282" width="885" height="86" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+    <rect x="60" y="282" width="180" height="86" rx="10" fill="#ecfdf5"/>
+    <rect x="230" y="282" width="10" height="86" fill="#ecfdf5"/>
+    <line x1="240" y1="282" x2="240" y2="368" stroke="#a7f3d0" stroke-width="1.5"/>
+    <text x="78" y="308" font-size="11" font-weight="800" fill="#059669" letter-spacing="0.6">TIER 2</text>
+    <text x="78" y="330" font-size="15" font-weight="700" fill="#064e3b">Managed Cloud Agents</text>
+    <text x="78" y="350" font-size="11.5" fill="#047857">Hosted Enterprise Runtime</text>
+
+    <text x="258" y="306" font-size="12.5" font-weight="700" fill="#0f172a">Serverless Hosting, Memory Bank, MCP Gateway, IAM Identity &amp; Guardrails</text>
+    <text x="258" y="326" font-size="12" fill="#475569">Cloud provider operates scaling, session persistence, security boundaries, and audit trails.</text>
+    <text x="258" y="350" font-size="11.5" font-weight="600" fill="#047857">GCP: Vertex AI Agent Engine  |  AWS: Bedrock AgentCore  |  Azure: Foundry Agent Service  |  OpenAI: Hosted Tools</text>
+  </g>
+
+  <!-- Tier 1 -->
+  <g filter="url(#shadow)">
+    <rect x="60" y="382" width="885" height="86" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="60" y="382" width="180" height="86" rx="10" fill="#eff6ff"/>
+    <rect x="230" y="382" width="10" height="86" fill="#eff6ff"/>
+    <line x1="240" y1="382" x2="240" y2="468" stroke="#bfdbfe" stroke-width="1.5"/>
+    <text x="78" y="408" font-size="11" font-weight="800" fill="#2563eb" letter-spacing="0.6">TIER 1</text>
+    <text x="78" y="430" font-size="15" font-weight="700" fill="#1e3a8a">Raw Cloud LLM APIs</text>
+    <text x="78" y="450" font-size="11.5" fill="#1d4ed8">Direct Model Inference</text>
+
+    <text x="258" y="406" font-size="12.5" font-weight="700" fill="#0f172a">Stateless / Stateful Text, Multimodal, Structured Outputs &amp; Tool Declarations</text>
+    <text x="258" y="426" font-size="12" fill="#475569">Maximum control &amp; portability. You own prompts, history, compaction, loops, and retries.</text>
+    <text x="258" y="450" font-size="11.5" font-weight="600" fill="#1d4ed8">Google: google-genai / AI Studio  |  Anthropic: Messages API  |  OpenAI: Responses API  |  AWS: Bedrock Converse</text>
+  </g>
+
+  <!-- Bottom Caption -->
+  <text x="490" y="488" text-anchor="middle" font-size="11.5" fill="#64748b">Course Progression: Track 1 masters Tier 1 &#8594; Track 2 builds Tier 3 agents &#8594; Track 3 masters Tiers 2, 4 &amp; Enterprise Production</text>
+</svg>

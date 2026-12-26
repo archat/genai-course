@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1000" height="430" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Title -->
+  <text x="500" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Inside a Single LLM Inference Request (Prefill vs. Decode &amp; Sampling)</text>
+  <text x="500" y="57" text-anchor="middle" font-size="12.5" fill="#475569">Why input tokens affect TTFT (Time-to-First-Token) while output + thinking tokens dominate total latency and cost</text>
+
+  <!-- Stage 1: Input Payload -->
+  <g filter="url(#cardShadow)">
+    <rect x="26" y="92" width="165" height="190" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <rect x="26" y="92" width="165" height="32" rx="10" fill="#eff6ff"/>
+    <rect x="26" y="114" width="165" height="10" fill="#eff6ff"/>
+    <text x="108" y="113" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">1. Input Context</text>
+    <rect x="38" y="136" width="141" height="26" rx="5" fill="#dbeafe"/>
+    <text x="108" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="#1e40af">System Instruction</text>
+    <rect x="38" y="170" width="141" height="26" rx="5" fill="#e0e7ff"/>
+    <text x="108" y="187" text-anchor="middle" font-size="11" font-weight="600" fill="#3730a3">Tools + History</text>
+    <rect x="38" y="204" width="141" height="26" rx="5" fill="#f1f5f9"/>
+    <text x="108" y="221" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">User Prompt + Media</text>
+    <text x="108" y="262" text-anchor="middle" font-size="10.5" fill="#64748b">Stateless HTTP Request</text>
+  </g>
+
+  <!-- Arrow 1->2 -->
+  <line x1="191" y1="187" x2="222" y2="187" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2: Tokenizer -->
+  <g filter="url(#cardShadow)">
+    <rect x="226" y="118" width="145" height="138" rx="10" fill="#ffffff" stroke="#0ea5e9" stroke-width="1.8"/>
+    <rect x="226" y="118" width="145" height="32" rx="10" fill="#f0f9ff"/>
+    <rect x="226" y="140" width="145" height="10" fill="#f0f9ff"/>
+    <text x="298" y="139" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0369a1">2. Tokenizer</text>
+    <text x="298" y="172" text-anchor="middle" font-size="11" fill="#334155">Subword IDs &amp;</text>
+    <text x="298" y="188" text-anchor="middle" font-size="11" fill="#334155">Media Patches</text>
+    <rect x="240" y="200" width="117" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="298" y="217" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#0f172a">[4912, 814, 92...]</text>
+    <text x="298" y="246" text-anchor="middle" font-size="10.5" fill="#64748b">~4 chars &#8776; 1 token (EN)</text>
+  </g>
+
+  <!-- Arrow 2->3 -->
+  <line x1="371" y1="187" x2="402" y2="187" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3: Prefill -->
+  <g filter="url(#cardShadow)">
+    <rect x="406" y="92" width="175" height="190" rx="10" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+    <rect x="406" y="92" width="175" height="32" rx="10" fill="#ecfdf5"/>
+    <rect x="406" y="114" width="175" height="10" fill="#ecfdf5"/>
+    <text x="493" y="113" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">3. Prefill Phase</text>
+    <text x="493" y="146" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Parallel GPU Compute</text>
+    <text x="493" y="166" text-anchor="middle" font-size="11" fill="#475569">Processes all input tokens</text>
+    <text x="493" y="182" text-anchor="middle" font-size="11" fill="#475569">at once to build KV Cache.</text>
+    <rect x="420" y="198" width="147" height="32" rx="6" fill="#d1fae5"/>
+    <text x="493" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Drives TTFT Latency</text>
+    <text x="493" y="252" text-anchor="middle" font-size="10.5" fill="#059669">Prompt Caching reuses</text>
+    <text x="493" y="266" text-anchor="middle" font-size="10.5" fill="#059669">prefilled KV prefixes!</text>
+  </g>
+
+  <!-- Arrow 3->4 -->
+  <line x1="581" y1="187" x2="612" y2="187" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 4: Decode Loop -->
+  <g filter="url(#cardShadow)">
+    <rect x="616" y="82" width="195" height="210" rx="10" fill="#ffffff" stroke="#8b5cf6" stroke-width="2"/>
+    <rect x="616" y="82" width="195" height="32" rx="10" fill="#f5f3ff"/>
+    <rect x="616" y="104" width="195" height="10" fill="#f5f3ff"/>
+    <text x="713" y="103" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6d28d9">4. Decode Loop</text>
+    <text x="713" y="134" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">1 Token at a Time (Serial)</text>
+    <rect x="630" y="146" width="167" height="28" rx="5" fill="#ede9fe"/>
+    <text x="713" y="164" text-anchor="middle" font-size="11" font-weight="600" fill="#5b21b6">Logits &#8594; Temp / Top-P</text>
+    <rect x="630" y="182" width="167" height="32" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+    <text x="713" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">Optional Thinking Tokens</text>
+    <text x="713" y="209" text-anchor="middle" font-size="9.5" fill="#b45309">(Billed as output tokens)</text>
+    <rect x="630" y="222" width="167" height="28" rx="5" fill="#f3e8ff"/>
+    <text x="713" y="240" text-anchor="middle" font-size="11" font-weight="700" fill="#6b21a8">Drives TPOT &amp; Cost</text>
+    <text x="713" y="274" text-anchor="middle" font-size="10.5" fill="#64748b">Stops on EOS / max_tokens</text>
+  </g>
+
+  <!-- Autoregressive feedback loop arrow -->
+  <path d="M 755 292 L 755 316 L 672 316 L 672 296" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrowPurple)"/>
+  <text x="713" y="332" text-anchor="middle" font-size="10.5" font-weight="600" fill="#7c3aed">Append token &amp; repeat</text>
+
+  <!-- Arrow 4->5 -->
+  <line x1="811" y1="187" x2="842" y2="187" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 5: Output -->
+  <g filter="url(#cardShadow)">
+    <rect x="846" y="106" width="130" height="162" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+    <rect x="846" y="106" width="130" height="32" rx="10" fill="#f1f5f9"/>
+    <rect x="846" y="128" width="130" height="10" fill="#f1f5f9"/>
+    <text x="911" y="127" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">5. Output</text>
+    <text x="911" y="160" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">Streamed Text /</text>
+    <text x="911" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">JSON / Tool Call</text>
+    <line x1="860" y1="192" x2="962" y2="192" stroke="#e2e8f0"/>
+    <text x="911" y="212" text-anchor="middle" font-size="10.5" fill="#475569">+ finish_reason</text>
+    <text x="911" y="229" text-anchor="middle" font-size="10.5" fill="#475569">+ usage_metadata</text>
+    <text x="911" y="246" text-anchor="middle" font-size="10.5" fill="#475569">  (in / think / out)</text>
+  </g>
+
+  <!-- Bottom Economics Bar -->
+  <rect x="26" y="356" width="950" height="54" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="44" y="378" font-size="12" font-weight="700" fill="#0f172a">Architect's Latency &amp; Cost Formula:</text>
+  <text x="44" y="398" font-size="12" fill="#334155">Total Latency = TTFT (Prefill) + (Thinking Tokens + Output Tokens) &#215; TPOT   |   Total Cost = (Input &#215; Price_in) + ((Thinking + Output) &#215; Price_out)</text>
+</svg>

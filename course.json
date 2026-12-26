@@ -1,0 +1,157 @@
+{
+  "title": "GenAI Zero-to-Architect Course",
+  "subtitle": "From Complete Beginner to GenAI Developer & Enterprise Architect (Python + Multi-SDK)",
+  "version": "1.0",
+  "home": {
+    "id": "index",
+    "title": "Course Home & Roadmap",
+    "source": "docs/index.md",
+    "output": "index.html"
+  },
+  "tracks": [
+    {
+      "id": "beginner",
+      "title": "Track 1: Beginner",
+      "badge": "Beginner",
+      "description": "Foundations, APIs, Prompting, Context Windows & Tools",
+      "modules": [
+        {
+          "id": "01-llm-fundamentals",
+          "number": "01",
+          "title": "LLM Internals, Model Families & Selection",
+          "source": "docs/01-beginner/01-llm-fundamentals.md",
+          "output": "01-beginner/01-llm-fundamentals.html",
+          "domains": ["CCAR-P D6", "AWS D1", "GCP Core"]
+        },
+        {
+          "id": "02-messages-api",
+          "number": "02",
+          "title": "Messages API & Stateful vs. Stateless Paradigms",
+          "source": "docs/01-beginner/02-messages-api.md",
+          "output": "01-beginner/02-messages-api.html",
+          "domains": ["CCAR-P D1"]
+        },
+        {
+          "id": "03-prompt-engineering-structured-output",
+          "number": "03",
+          "title": "Prompt Engineering & Structured Outputs",
+          "source": "docs/01-beginner/03-prompt-engineering-structured-output.md",
+          "output": "01-beginner/03-prompt-engineering-structured-output.html",
+          "domains": ["CCAR-F D4", "CCAR-P D6"]
+        },
+        {
+          "id": "04-context-window-engineering",
+          "number": "04",
+          "title": "Context Window: History, Compaction, Deletion & Caching",
+          "source": "docs/01-beginner/04-context-window-engineering.md",
+          "output": "01-beginner/04-context-window-engineering.html",
+          "domains": ["CCAR-F D5", "CCAR-P D6"]
+        },
+        {
+          "id": "05-tools-internal-external",
+          "number": "05",
+          "title": "Tools: Internal vs. External & Reliable Tool Design",
+          "source": "docs/01-beginner/05-tools-internal-external.md",
+          "output": "01-beginner/05-tools-internal-external.html",
+          "domains": ["CCAR-F D2", "CCAR-P D1"]
+        }
+      ]
+    },
+    {
+      "id": "intermediate",
+      "title": "Track 2: Intermediate",
+      "badge": "Intermediate",
+      "description": "Agent Loops, RAG, MCP, Pre/Post-Tool Hooks & SDKs",
+      "modules": [
+        {
+          "id": "06-agent-loop",
+          "number": "06",
+          "title": "Workflows vs. Agents & Building the Agent Loop",
+          "source": "docs/02-intermediate/06-agent-loop.md",
+          "output": "02-intermediate/06-agent-loop.html",
+          "domains": ["CCAR-F D1", "CCAR-P D2"]
+        },
+        {
+          "id": "07-rag-hybrid-agentic",
+          "number": "07",
+          "title": "RAG, Hybrid Retrieval & Agentic RAG",
+          "source": "docs/02-intermediate/07-rag-hybrid-agentic.md",
+          "output": "02-intermediate/07-rag-hybrid-agentic.html",
+          "domains": ["AWS D1", "GCP RAG"]
+        },
+        {
+          "id": "08-mcp-protocol",
+          "number": "08",
+          "title": "MCP (Model Context Protocol) Deep Dive",
+          "source": "docs/02-intermediate/08-mcp-protocol.md",
+          "output": "02-intermediate/08-mcp-protocol.html",
+          "domains": ["CCAR-F D2", "CCAR-P D1"]
+        },
+        {
+          "id": "09-hooks-and-local-sdks",
+          "number": "09",
+          "title": "Pre-Tool / Post-Tool Hooks & Local SDK Agents",
+          "source": "docs/02-intermediate/09-hooks-and-local-sdks.md",
+          "output": "02-intermediate/09-hooks-and-local-sdks.html",
+          "domains": ["CCAR-F D1", "CCAR-P D4", "CCAR-P D7"]
+        },
+        {
+          "id": "10-autonomous-multi-agent",
+          "number": "10",
+          "title": "Autonomous Agents, Memory & Multi-Agent Patterns",
+          "source": "docs/02-intermediate/10-autonomous-multi-agent.md",
+          "output": "02-intermediate/10-autonomous-multi-agent.html",
+          "domains": ["CCAR-F D1", "CCAR-P D2"]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Track 3: Advanced",
+      "badge": "Advanced",
+      "description": "Code Agents, Cloud Managed Agents, Evals, Security & Lifecycle",
+      "modules": [
+        {
+          "id": "11-code-agents-architecture",
+          "number": "11",
+          "title": "Inside Code & IDE Agents (Antigravity, Claude Code, Codex)",
+          "source": "docs/03-advanced/11-code-agents-architecture.md",
+          "output": "03-advanced/11-code-agents-architecture.html",
+          "domains": ["CCAR-F D3", "CCAR-P D7"]
+        },
+        {
+          "id": "12-cloud-managed-agents",
+          "number": "12",
+          "title": "Cloud & Managed Agent Architectures (GCP, AWS, Azure)",
+          "source": "docs/03-advanced/12-cloud-managed-agents.md",
+          "output": "03-advanced/12-cloud-managed-agents.html",
+          "domains": ["CCAR-P D1", "CCAR-P D2"]
+        },
+        {
+          "id": "13-evals-observability-finops",
+          "number": "13",
+          "title": "Evaluation, Testing, Observability & FinOps",
+          "source": "docs/03-advanced/13-evals-observability-finops.md",
+          "output": "03-advanced/13-evals-observability-finops.html",
+          "domains": ["CCAR-P D3", "CCAR-P D7"]
+        },
+        {
+          "id": "14-governance-security-compliance",
+          "number": "14",
+          "title": "Governance, Security, Guardrails & Compliance",
+          "source": "docs/03-advanced/14-governance-security-compliance.md",
+          "output": "03-advanced/14-governance-security-compliance.html",
+          "domains": ["CCAR-P D4", "AWS D3"]
+        },
+        {
+          "id": "15-stakeholders-ai-lifecycle",
+          "number": "15",
+          "title": "Enterprise Discovery, Stakeholders & AI Lifecycle",
+          "source": "docs/03-advanced/15-stakeholders-ai-lifecycle.md",
+          "output": "03-advanced/15-stakeholders-ai-lifecycle.html",
+          "domains": ["CCAR-P D5"]
+        }
+      ]
+    }
+  ]
+}
