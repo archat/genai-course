@@ -31,8 +31,8 @@
           "title": "Messages API & Stateful vs. Stateless Paradigms",
           "source": "docs/01-beginner/02-messages-api.md",
           "output": "01-beginner/02-messages-api.html",
-          "status": "planned",
-          "domains": ["CCAR-P D3"]
+          "status": "published",
+          "domains": ["CCAR-P D3", "AWS AIP-C01 D2", "GCP GenAI Leader D2"]
         },
         {
           "id": "03-prompt-engineering-structured-output",

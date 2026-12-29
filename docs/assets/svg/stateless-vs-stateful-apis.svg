@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif">
+  <defs>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <filter id="sh" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="470" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="500" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Stateless APIs vs. Client Chat Wrappers vs. Server-Side Stateful APIs</text>
+  <text x="500" y="57" text-anchor="middle" font-size="12.5" fill="#475569">Where conversation state lives determines your control, portability, payload size, and data-retention compliance</text>
+
+  <!-- Column 1: Stateless API -->
+  <g filter="url(#sh)">
+    <rect x="24" y="80" width="300" height="316" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="24" y="80" width="300" height="40" rx="12" fill="#eff6ff"/>
+    <rect x="24" y="108" width="300" height="12" fill="#eff6ff"/>
+    <text x="174" y="105" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">1. Stateless API (Raw)</text>
+
+    <rect x="44" y="136" width="260" height="58" rx="8" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.3"/>
+    <text x="174" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Your App / Database</text>
+    <text x="174" y="176" text-anchor="middle" font-size="11" fill="#475569">Stores full history: [Sys, U1, A1, U2]</text>
+
+    <line x1="130" y1="194" x2="130" y2="246" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)"/>
+    <text x="77" y="224" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">Full array</text>
+    <line x1="218" y1="248" x2="218" y2="196" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)"/>
+    <text x="258" y="224" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">A2 only</text>
+
+    <rect x="44" y="250" width="260" height="52" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.3"/>
+    <text x="174" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Provider Model Endpoint</text>
+    <text x="174" y="290" text-anchor="middle" font-size="10.5" fill="#1e40af">No session stored between calls</text>
+
+    <text x="44" y="324" font-size="11" font-weight="700" fill="#0f172a">Examples:</text>
+    <text x="44" y="341" font-size="10.8" fill="#475569">Gemini generate_content, Claude Messages,</text>
+    <text x="44" y="356" font-size="10.8" fill="#475569">AWS Bedrock Converse, OpenAI Chat</text>
+    <text x="44" y="381" font-size="10.8" font-weight="600" fill="#15803d">&#10003; Max control, easy ZDR, full portability</text>
+  </g>
+
+  <!-- Column 2: Client-Side Chat Wrapper -->
+  <g filter="url(#sh)">
+    <rect x="350" y="80" width="300" height="316" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+    <rect x="350" y="80" width="300" height="40" rx="12" fill="#f0fdfa"/>
+    <rect x="350" y="108" width="300" height="12" fill="#f0fdfa"/>
+    <text x="500" y="105" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">2. SDK Chat Wrapper (Local State)</text>
+
+    <rect x="370" y="136" width="260" height="58" rx="8" fill="#f8fafc" stroke="#5eead4" stroke-width="1.3"/>
+    <text x="500" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">In-Memory SDK Object</text>
+    <text x="500" y="174" text-anchor="middle" font-size="11" fill="#475569">chat.send_message(U2) appends locally</text>
+
+    <line x1="456" y1="194" x2="456" y2="246" stroke="#0d9488" stroke-width="2" marker-end="url(#arrTeal)"/>
+    <text x="403" y="224" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">Still sends full</text>
+    <line x1="544" y1="248" x2="544" y2="196" stroke="#0d9488" stroke-width="2" marker-end="url(#arrTeal)"/>
+    <text x="584" y="224" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f766e">A2 only</text>
+
+    <rect x="370" y="250" width="260" height="52" rx="8" fill="#ccfbf1" stroke="#14b8a6" stroke-width="1.3"/>
+    <text x="500" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#134e4a">Same Stateless Endpoint</text>
+    <text x="500" y="290" text-anchor="middle" font-size="10.5" fill="#115e59">Server still sees the full array every turn</text>
+
+    <text x="370" y="324" font-size="11" font-weight="700" fill="#0f172a">Examples:</text>
+    <text x="370" y="341" font-size="10.8" fill="#475569">google-genai client.chats.create(),</text>
+    <text x="370" y="356" font-size="10.8" fill="#475569">LangChain InMemoryChatMessageHistory</text>
+    <text x="370" y="381" font-size="10.8" font-weight="600" fill="#b45309">! Lost on process restart unless persisted</text>
+  </g>
+
+  <!-- Column 3: Server-Side Stateful API -->
+  <g filter="url(#sh)">
+    <rect x="676" y="80" width="300" height="316" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="676" y="80" width="300" height="40" rx="12" fill="#f5f3ff"/>
+    <rect x="676" y="108" width="300" height="12" fill="#f5f3ff"/>
+    <text x="826" y="105" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6d28d9">3. Server-Side Stateful API</text>
+
+    <rect x="696" y="136" width="260" height="58" rx="8" fill="#f8fafc" stroke="#c4b5fd" stroke-width="1.3"/>
+    <text x="826" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Thin Client / App</text>
+    <text x="826" y="176" text-anchor="middle" font-size="11" fill="#475569">Tracks only latest ID: prev_id = "resp_1"</text>
+
+    <line x1="782" y1="194" x2="782" y2="246" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrPurple)"/>
+    <text x="731" y="224" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6d28d9">prev_id + U2</text>
+    <line x1="870" y1="248" x2="870" y2="196" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrPurple)"/>
+    <text x="914" y="224" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6d28d9">resp_2 + A2</text>
+
+    <rect x="696" y="250" width="260" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.3"/>
+    <text x="826" y="271" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">Provider Store + Model</text>
+    <text x="826" y="289" text-anchor="middle" font-size="10.5" fill="#5b21b6">Loads history &amp; reasoning state server-side</text>
+
+    <text x="696" y="324" font-size="11" font-weight="700" fill="#0f172a">Examples:</text>
+    <text x="696" y="341" font-size="10.8" fill="#475569">OpenAI Responses (previous_response_id),</text>
+    <text x="696" y="356" font-size="10.8" fill="#475569">Google Interactions API, Managed Agents</text>
+    <text x="696" y="381" font-size="10.8" font-weight="600" fill="#7c3aed">&#9889; Less payload; check retention/ZDR rules</text>
+  </g>
+
+  <!-- Bottom Summary Bar -->
+  <rect x="24" y="412" width="952" height="42" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="500" y="438" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Important: Even in Server-Side Stateful APIs, prior turns are still re-processed as input tokens by the model (subject to prompt caching).</text>
+</svg>
