@@ -100,10 +100,10 @@ By the time you finish Track 3, your knowledge maps cleanly to official industry
 2. **[Module 02: Messages API & Stateful vs. Stateless Paradigms](01-beginner/02-messages-api.md)** — System instructions, message roles, multi-part multimodal payloads (images & PDFs), streaming events, Batch APIs, and Stateless vs. Client Chat Wrappers vs. Server-Side Stateful APIs.
 3. **[Module 03: Prompt Engineering & Deterministic Structured Outputs](01-beginner/03-prompt-engineering-structured-output.md)** — Prompt structure, XML/Markdown delimiters, few-shot exemplars, refusal calibration, CoT vs. thinking models, Pydantic constrained decoding, and semantic validation repair loops.
 4. **[Module 04: Context Window Engineering — History, Compaction, Deletion & Caching](01-beginner/04-context-window-engineering.md)** — Quadratic token growth, attention budgets & context rot, sliding-window deletion, stale tool-output clearing, invariant-preserving compaction, progressive disclosure, and Prompt Caching.
-5. **Module 05: Tools — Internal vs. External & Reliable Tool Design** *(Next)* — Provider-hosted tools (Search, Code Execution) vs. custom tools, `tool_choice`, idempotency keys & error recovery.
+5. **[Module 05: Tools — Internal vs. External & Reliable Tool Design](01-beginner/05-tools-internal-external.md)** — How function calling really executes, provider-hosted tools (Google Search, Code Execution) vs. custom external tools, `tool_choice` modes, parallel calls, idempotency keys & structured error recovery.
 
 ### Track 2: Intermediate — Agent Loops, RAG, MCP, Hooks & Local SDKs
-6. **Module 06: Workflows vs. Agents & Building the Agent Loop** *(Planned)* — Deterministic workflows vs. dynamic ReAct loops built from scratch + LangGraph / ADK comparisons.
+6. **Module 06: Workflows vs. Agents & Building the Agent Loop** *(Next)* — Deterministic workflows vs. dynamic ReAct loops built from scratch + LangGraph / ADK comparisons.
 7. **Module 07: RAG, Hybrid Retrieval & Agentic RAG** *(Planned)* — Chunking, embeddings, hybrid search, reranking, Agentic RAG, and Long-Context vs. RAG decisions.
 8. **Module 08: MCP (Model Context Protocol) Deep Dive** *(Planned)* — Host/Client/Server architecture, Tools/Resources/Prompts, stdio vs. Streamable HTTP, building a Python `FastMCP` server.
 9. **Module 09: Pre-Tool / Post-Tool Hooks & Local SDK Agents** *(Planned)* — Deterministic interceptors (`PreToolUse`, `PostToolUse`, `PreCompact`), Google ADK callbacks, Claude Agent SDK hooks, OpenAI Guardrails.

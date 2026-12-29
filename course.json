@@ -58,8 +58,8 @@
           "title": "Tools: Internal vs. External & Reliable Tool Design",
           "source": "docs/01-beginner/05-tools-internal-external.md",
           "output": "01-beginner/05-tools-internal-external.html",
-          "status": "planned",
-          "domains": ["CCAR-F D2", "CCAR-P D3"]
+          "status": "published",
+          "domains": ["CCAR-F D2", "CCAR-P D3", "AWS AIP-C01 D2", "GCP GenAI Leader D2"]
         }
       ]
     },
