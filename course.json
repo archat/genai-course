@@ -40,8 +40,8 @@
           "title": "Prompt Engineering & Structured Outputs",
           "source": "docs/01-beginner/03-prompt-engineering-structured-output.md",
           "output": "01-beginner/03-prompt-engineering-structured-output.html",
-          "status": "planned",
-          "domains": ["CCAR-F D4", "CCAR-P D2"]
+          "status": "published",
+          "domains": ["CCAR-F D4", "CCAR-P D2", "GCP GenAI Leader D3"]
         },
         {
           "id": "04-context-window-engineering",

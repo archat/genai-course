@@ -98,8 +98,8 @@ By the time you finish Track 3, your knowledge maps cleanly to official industry
 ### Track 1: Beginner — Foundations, APIs, Prompting, Context & Tools
 1. **[Module 01: LLM Internals, Model Families & Selection](01-beginner/01-llm-fundamentals.md)** — Plain-English LLM intuition, your first runnable call, tokens, Prefill vs. Decode (TTFT/TPOT), sampling, thinking models, and cross-vendor selection.
 2. **[Module 02: Messages API & Stateful vs. Stateless Paradigms](01-beginner/02-messages-api.md)** — System instructions, message roles, multi-part multimodal payloads (images & PDFs), streaming events, Batch APIs, and Stateless vs. Client Chat Wrappers vs. Server-Side Stateful APIs.
-3. **Module 03: Prompt Engineering & Deterministic Structured Outputs** *(Next)* — Prompt design, delimiters, few-shot, CoT vs. thinking models, Pydantic/JSON Schema outputs.
-4. **Module 04: Context Window Engineering — History, Compaction, Deletion & Caching** *(Planned)* — Attention budgets, context rot, turn truncation, stale tool-result clearing, compaction, progressive disclosure & prompt caching.
+3. **[Module 03: Prompt Engineering & Deterministic Structured Outputs](01-beginner/03-prompt-engineering-structured-output.md)** — Prompt structure, XML/Markdown delimiters, few-shot exemplars, refusal calibration, CoT vs. thinking models, Pydantic constrained decoding, and semantic validation repair loops.
+4. **Module 04: Context Window Engineering — History, Compaction, Deletion & Caching** *(Next)* — Attention budgets, context rot, turn truncation, stale tool-result clearing, compaction, progressive disclosure & prompt caching.
 5. **Module 05: Tools — Internal vs. External & Reliable Tool Design** *(Planned)* — Provider-hosted tools (Search, Code Execution) vs. custom tools, `tool_choice`, idempotency keys & error recovery.
 
 ### Track 2: Intermediate — Agent Loops, RAG, MCP, Hooks & Local SDKs
