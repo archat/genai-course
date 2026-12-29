@@ -29,6 +29,9 @@ jobs:
       - name: Build static HTML course (zero pip dependencies)
         run: python scripts/build_html.py
 
+      - name: Validate course build, links, assets, and Python syntax
+        run: python scripts/validate_build.py
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

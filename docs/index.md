@@ -65,6 +65,8 @@ GEMINI_FAST_MODEL=gemini-2.5-flash
 
 > [!WARNING]
 > **Security Habit from Day 1:** Always keep `.env` in your `.gitignore` file so you never accidentally push your API keys to GitHub. Every script in this course loads keys safely via `load_dotenv()`.
+>
+> **Note on Model IDs:** Model identifiers shown in `.env` snippets are illustrative defaults. Active model IDs evolve over time—use the dynamic model-discovery snippet in Module 01 to check the exact models enabled for your API key.
 
 ---
 
@@ -78,10 +80,10 @@ As you progress through the course, you will learn how modern AI systems fit int
 
 ## Certification & Industry Benchmark Alignment
 
-By the time you finish Track 3, your knowledge will map directly to industry architect benchmarks:
-- **Anthropic — Claude Certified Architect: Foundations (CCAR-F)** & **Professional (CCAR-P, Domains 1–7)**
-- **AWS — Certified Generative AI Developer – Professional (AIP-C01)**
-- **Google Cloud — Generative AI / Agentic Architect & ADK Best Practices**
+By the time you finish Track 3, your knowledge maps cleanly to official industry certifications and vendor architecture frameworks:
+- **Anthropic — Claude Certified Architect: Foundations (CCAR-F, Domains 1–5)** & **Professional (CCAR-P v1.1, Domains 1–7)**
+- **AWS — Certified Generative AI Developer – Professional (AIP-C01, Domains 1–5)**
+- **Google Cloud — Generative AI Leader (Domains 1–4)** & **Professional Machine Learning Engineer** *(plus Vertex AI & Google ADK documentation)*
 
 | Track | Who It Is For | Modules | What You Will Build & Master |
 | :--- | :--- | :--- | :--- |

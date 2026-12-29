@@ -1,61 +1,69 @@
 # Module 01: LLM Internals, Model Families & Selection Strategy
 
 > [!NOTE]
-> **Track:** Track 1 (Beginner) | **Journey:** Complete Beginner → Developer → Architect  
-> **Architect Domains:** CCAR-P Domain 6 (Models, Prompting & Context) · AWS AIP-C01 Domain 1 · GCP GenAI Architect  
+> **Track:** Track 1 (Beginner) | **Journey:** Plain-English Intuition → Hands-On Development → Architecture & Production Thinking  
+> **Official Certification Alignment:** Anthropic CCAR-P v1.1 Domain 2 (*Claude Models, Prompting, and Context Engineering*) · AWS AIP-C01 Domain 1 (*Foundation-Model Integration, Data Management, and Compliance*) · Google Cloud Generative AI Leader Domain 1 & Domain 2 (*Fundamentals & Google Cloud GenAI Offerings*)  
 > **Companion Scripts:** `labs/01_llm_fundamentals/` (plus full copy-paste-and-run examples directly below)
 
 ## What You Will Learn
 
-Whether you have never called an AI API before or you are preparing to design enterprise AI systems, this module takes you step-by-step through:
-1. **Beginner Intuition:** What a Large Language Model (LLM) actually is in plain English—and when *not* to use one.
-2. **Your First Runnable AI Call:** Copy, paste, and run a working Python script in 60 seconds using **Google GenAI (Gemini)**, **Anthropic (Claude)**, **OpenAI**, or **LangChain**.
-3. **Under the Hood:** How text and media become **tokens**, and why **Prefill (TTFT)** vs. **Decode (TPOT)** controls speed and cost.
-4. **Controlling Outputs:** How to tune `temperature`, `max_output_tokens`, streaming, and **Reasoning ("Thinking") models**—and how to catch silent truncation bugs.
-5. **Architect's Model Selection:** How to choose across **Google, Anthropic, OpenAI, AWS Bedrock, and Microsoft Foundry** without getting hit by model deprecation outages.
+Whether you have never called an AI API before or you are preparing to design enterprise AI systems, this module takes you step-by-step through three progressive stages on a single page:
+
+1. **[Stage 1 — Plain-English Intuition](#stage-1-plain-english-intuition):** What a Large Language Model (LLM) is in everyday terms, how assistant models are typically trained, and when *not* to use an LLM.
+2. **[Stage 2 — Hands-On Development](#stage-2-hands-on-development):** Copy-paste-and-run Python examples across **Google GenAI (Gemini)**, **Anthropic (Claude)**, **OpenAI**, and **LangChain**—covering your first call, token counting, streaming (TTFT/TPOT), sampling & truncation guards, and reasoning ("thinking") budgets.
+3. **[Stage 3 — Architecture & Production Thinking](#stage-3-architecture-and-production-thinking):** Cross-vendor model tiers, routing decisions, real-world model portability trade-offs, dynamic model discovery, and realistic production troubleshooting scenarios.
 
 ---
 
+:::stage 1 | Plain-English Intuition
+Build clear mental models before touching infrastructure or tuning parameters. No prior AI or machine-learning math required.
+:::
+
 ## 1. Starting from Zero: What Is an LLM in Plain English?
 
-If you are brand new to Generative AI, forget the buzzwords for a moment.
+If you are brand new to Generative AI, set the buzzwords aside for a moment.
 
-Think of a **Large Language Model (LLM)** as an extraordinarily smart **next-piece-of-text predictor**. When you send it text (a **prompt**), it predicts the most helpful next piece of text, one tiny chunk (**token**) at a time, until it finishes answering.
+Think of a **Large Language Model (LLM)** as an extraordinarily capable **next-token prediction engine**. When you send it text (a **prompt**), it predicts the most plausible continuation—one tiny chunk (**token**) at a time—until it reaches a stopping condition.
 
 ```text
 Your Input Prompt  ──▶  [ LLM ]  ──▶  Predicted Next Tokens (One by One)
 ```
 
-### How Does It Become Smart Enough to Write Code & Reason?
-Every modern LLM goes through three training stages before you ever call its API:
-1. **Pre-training (Reading the Internet & Code):** The model practices predicting the next token across trillions of words of books, articles, websites, and code. This teaches it language, facts, and programming syntax—**up to a fixed cutoff date**.
-2. **Supervised Fine-Tuning (Learning to Follow Instructions):** Humans and curated datasets teach it *how to act like an assistant* (answering questions, following rules, formatting JSON) instead of just completing sentences randomly.
-3. **Alignment & Reasoning Training (RLHF / RLVR):** The model is rewarded for being helpful, honest, and safe—and modern "thinking" models are trained with verifiable rewards on math and coding puzzles so they learn to double-check their own work before replying.
+### How Assistant LLMs Are Typically Trained
+While exact training pipelines vary by lab and model family, **most modern chat/assistant LLMs** follow a broad three-phase pattern before you call their API (often combined with provider-specific stages such as mid-training for long-context extension or distillation from larger teacher models):
+
+1. **Pre-training (Learning Language, Code & World Knowledge):** The model practices predicting the next token across vast corpora of text, code, and (for multimodal models) images, audio, or video. Base/completion models stop here, with knowledge bounded by their **training cutoff date**.
+2. **Supervised Fine-Tuning / Instruction Tuning (SFT):** Curated instruction–response datasets teach the model to behave like an assistant—answering questions, following constraints, and formatting structured responses rather than merely continuing raw text.
+3. **Post-Training Alignment & Reasoning Optimization:** Depending on the vendor, models are refined using techniques such as **RLHF** (Reinforcement Learning from Human Feedback), **DPO** (Direct Preference Optimization), **RLAIF / Constitutional AI** to improve helpfulness and safety—and, specifically for **reasoning ("thinking") models**, **RLVR** (Reinforcement Learning with Verifiable Rewards on math, logic, and code) so the model learns to reason step-by-step before answering.
 
 ### Three Beginner-Critical Facts (That Also Catch Senior Engineers Off Guard)
 
-1. **An LLM has ZERO memory between API calls (Stateless):**
-   Think of an LLM like a brilliant consultant with amnesia who resets after every single message. The *only* reason ChatGPT or Gemini "remembers" what you said 3 messages ago is because the app secretly sends your entire previous conversation back to the model on every turn! (You will build this yourself in Module 04.)
-2. **An LLM is probabilistic, not like a calculator:**
-   In normal Python, `2 + 2` always returns `4` in the exact same way. An LLM rolls weighted probabilities when picking words, so asking the same question twice can produce slightly different phrasing.
-3. **An LLM can sound 100% confident even when wrong (Hallucination):**
-   If you ask an LLM about your private company database or today's stock price without giving it live data or tools, it won't throw an error—it will politely invent a plausible-sounding answer.
+1. **An LLM has ZERO built-in memory between stateless API calls:**
+   Think of an LLM like a brilliant consultant with no persistent memory between meetings. The *only* reason a chat interface "remembers" what you said 3 messages ago is because the application (or a stateful API wrapper managing history for you) passes prior turns back into the request context. (You will build this explicitly in Module 04.)
+2. **An LLM is probabilistic, not a deterministic calculator:**
+   In standard Python, `2 + 2` always evaluates identically. An LLM samples from probability distributions over tokens, so identical prompts can produce slightly different wording unless tightly constrained.
+3. **An LLM can sound confident even when factually wrong (Hallucination):**
+   When asked about private company records or live events after its knowledge cutoff without grounding data or tools, an LLM does not return `404 Not Found`—it predicts a plausible-sounding continuation.
 
 ### When Should You Use an LLM — and When Should You Use Normal Code?
 
 | Task | Use an LLM? | Better Choice & Why |
 | :--- | :---: | :--- |
-| Summarize messy customer emails, PDFs, or meeting transcripts | **Yes** | Unstructured language is where LLMs shine. |
-| Extract fields from invoices or classify support tickets | **Yes (Fast/Lite model)** | Regex breaks whenever layouts or phrasing vary. |
-| Draft code, explain errors, brainstorm architecture trade-offs | **Yes (Workhorse/Reasoning)** | Handles ambiguous intent and synthesizes context. |
-| Calculate taxes, totals, or enforce user permissions | **No** | Use deterministic Python/SQL—100% exact, instant, auditable. |
-| Look up live inventory, order status, or today's weather | **Not alone** | Connect your database/API as a **Tool** (Module 05). |
-| Score 10 million tabular rows for credit fraud | **No** | Classical ML (XGBoost/LightGBM) is 1,000× faster and cheaper. |
+| Summarize messy customer emails, PDFs, or meeting transcripts | **Yes** | Unstructured language is where LLMs excel. |
+| Extract fields from invoices or classify support tickets | **Yes (Fast/Lite model)** | Brittle regex rules break whenever layouts or phrasing vary. |
+| Draft code, explain errors, brainstorm architecture trade-offs | **Yes (Workhorse/Reasoning)** | Handles ambiguous intent and synthesizes broad context. |
+| Calculate taxes, invoice totals, or enforce access permissions | **No** | Use deterministic Python/SQL—exact, instant, and auditable. |
+| Look up live inventory, order status, or today's weather | **Not alone** | Connect your database or REST API as a **Tool** (Module 05). |
+| Score millions of tabular rows for credit fraud or forecasting | **No** | Classical ML (e.g., XGBoost/LightGBM) is typically orders of magnitude faster, cheaper, and better calibrated on structured numerical features. |
 
 > [!IMPORTANT]
-> **Golden Rule for Both Beginners and Architects:** Use the LLM for *language, ambiguity, and judgment*. Use normal code and databases for *exact math, security checks, and live facts*.
+> **Golden Rule for Beginners and Architects Alike:** Use the LLM for *language, ambiguity, and judgment*. Use deterministic code and databases for *exact math, security checks, and live ground truth*.
 
 ---
+
+:::stage 2 | Hands-On Development
+Move from mental models to runnable Python code. Every section below includes complete copy-paste examples with synced multi-SDK tabs.
+:::
 
 ## 2. Your First Runnable AI Call (Copy, Paste & Run!)
 
@@ -78,10 +86,10 @@ GEMINI_REASONING_MODEL=gemini-2.5-pro
 # OPENAI_REASONING_MODEL=o4-mini
 ```
 
-Every example below calls `load_dotenv()` from the **`python-dotenv`** package (`pip install python-dotenv`), which automatically reads your `.env` file into Python's environment!
+Every example below calls `load_dotenv()` from the **`python-dotenv`** package (`pip install python-dotenv`), which automatically loads your `.env` file into Python's environment.
 
 > [!TIP]
-> **Multi-SDK Tabs:** Every code example in this course includes tabs for **Google GenAI (Gemini)**, **Anthropic (Claude)**, **OpenAI**, and **LangChain**. Clicking any tab automatically switches all examples on the page to your chosen SDK!
+> **Multi-SDK Tabs & Model IDs:** Every code example below offers tabs for **Google GenAI (Gemini)**, **Anthropic (Claude)**, **OpenAI**, and **LangChain**—clicking any tab syncs all examples across the course. Model IDs shown in `.env` are **illustrative defaults**; run the Dynamic Model Discovery script in Stage 3 to inspect the exact active models enabled on your API key.
 
 :::tabs
 @tab Google GenAI (Gemini)
@@ -164,8 +172,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 load_dotenv()  # Loads GEMINI_API_KEY and GEMINI_FAST_MODEL from your .env file
 
-# LangChain gives a unified .invoke() interface across providers.
-# Swap ChatGoogleGenerativeAI -> ChatAnthropic or ChatOpenAI to switch vendors.
+# LangChain provides a shared .invoke() interface for basic calls across providers.
+# (Production migrations still require adjusting prompts, caching, and tools—see Stage 3.)
 llm = ChatGoogleGenerativeAI(
     model=os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash"),
     google_api_key=os.getenv("GEMINI_API_KEY"),
@@ -179,7 +187,7 @@ print(response.content)
 ```
 :::
 
-Notice something crucial: **all four SDKs do the exact same conceptual thing**—send text over HTTPS to a hosted model and return generated text. Once you understand the underlying concepts, switching between Google, Claude, OpenAI, or LangChain takes minutes.
+Notice the shared request–response pattern for basic generation: every SDK sends your prompt over HTTPS to a hosted model and returns generated text. *(For simple text prompts, switching SDKs is quick—though as we cover in Stage 3, migrating a full production system across vendors requires much more care.)*
 
 ---
 
@@ -190,17 +198,17 @@ Now let's peel back the curtain on *what actually happens* between calling `gene
 ![Inside a Single LLM Inference Request](../assets/svg/llm-request-lifecycle.svg)
 
 ### A. What Is a Token? (The Currency of GenAI)
-An LLM never reads raw letters or whole words. First, a **Tokenizer** chops your input into numbered pieces called **tokens** (subwords):
-- Common English words are 1 token: `"apple"` → `[18942]`
-- Rare or long words split into multiple tokens: `"tokenization"` → `["token", "ization"]`
-- Punctuation, spaces, JSON brackets, and indentation all cost tokens!
+Standard LLMs operate on integer **token IDs** produced by a subword tokenizer (typically **Byte-Pair Encoding / byte-level BPE** or **SentencePiece**):
+- Frequent whole words are often a single token (e.g., `"apple"` → 1 token).
+- Less common or compound words split into subwords (e.g., `"tokenization"` → `["token", "ization"]`).
+- Rare symbols, emojis, or unseen Unicode sequences fall back to individual UTF-8 bytes/characters, and whitespace, punctuation, and JSON indentation all consume tokens.
 
-**Quick Mental Rules:**
-- **English text:** `1 token ≈ 4 characters ≈ 0.75 words` (`1,000 tokens ≈ 750 words`).
-- **JSON & Code:** Pretty-printed JSON with lots of spaces/newlines uses more tokens than minified JSON.
-- **Non-English languages** (Hindi, Tamil, Arabic, Japanese, etc.): Often require **1.5× to 3× more tokens** for the same sentence.
-- **Images, PDFs, Audio & Video:** Multimodal models like Gemini convert images, PDF pages, and audio/video seconds into token counts too!
-- **Why LLMs struggle with spelling/character counts:** Because the model sees `"strawberry"` as 2–3 subword IDs instead of 10 individual letters, asking *"How many R's are in strawberry?"* is surprisingly hard without reasoning or a Python code tool.
+**Quick Mental Rules (Always Measure Rather Than Guess):**
+- **English prose:** Roughly `1 token ≈ 4 characters ≈ 0.75 words` (`1,000 tokens ≈ 750 words`).
+- **JSON & Code:** Pretty-printed JSON with indentation and repeated keys consumes more tokens than compact minified JSON.
+- **Non-English scripts** (Hindi, Tamil, Arabic, Japanese, etc.): Often require **1.5× to 3× more tokens** for the same semantic meaning, depending on the tokenizer's vocabulary coverage.
+- **Images, PDFs, Audio & Video:** Multimodal models encode non-text inputs into modality-specific token budgets (visual patches/tiles, document pages, audio/video frames). Exact token counts depend heavily on the provider, image resolution, and tiling mode.
+- **Why LLMs struggle with character-level tasks:** Because subword tokenizers group characters into chunks (for example, splitting `"strawberry"` into a few subword tokens rather than indexed individual letters), character counting or string reversals are error-prone unless the model uses reasoning or a code-execution tool.
 
 #### Copy-Paste & Run: Count Tokens Across Formats
 
@@ -266,7 +274,7 @@ samples = {
 print(f"{'Format':<18} {'Chars':>8} {'Tokens':>8}")
 print("-" * 38)
 for label, text in samples.items():
-    # Anthropic provides a free token-counting endpoint
+    # Anthropic provides a token-counting endpoint (subject to API rate limits)
     res = client.messages.count_tokens(
         model=model_id,
         messages=[{"role": "user", "content": text}],
@@ -278,10 +286,18 @@ for label, text in samples.items():
 ```python
 # Install: pip install tiktoken
 import json
+import os
+from dotenv import load_dotenv
 import tiktoken
 
-# OpenAI modern models use the o200k_base tokenizer
-enc = tiktoken.get_encoding("o200k_base")
+load_dotenv()
+model_id = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+
+# Prefer encoding_for_model() with a fallback, as newer models may update encodings
+try:
+    enc = tiktoken.encoding_for_model(model_id)
+except KeyError:
+    enc = tiktoken.get_encoding("o200k_base")
 
 record = {
     "order_id": "ORD-2026-994812",
@@ -326,35 +342,39 @@ print("\nUsage metadata:", response.usage_metadata)
 
 ---
 
-### B. Prefill vs. Decode — Why Speed & Pricing Work the Way They Do
+### B. Prefill vs. Decode — Understanding Latency, Caching & Pricing
 
-Every inference call runs in **two very different GPU phases**:
+Every inference call runs in **two distinct GPU phases**:
 
-1. **Prefill Phase (Reading Your Prompt — Parallel):**
-   The GPU reads *all* of your input tokens at once in parallel and builds an internal memory structure called the **KV (Key–Value) Cache**.
-   - **Metric you feel:** **TTFT (Time-to-First-Token)** — how long you wait before the *first* word starts appearing.
-   - **Bonus:** Because Prefill processes prefixes identically every time, providers can save and reuse the KV Cache for repeated system prompts or documents. That is how **Prompt Caching** (Module 04) cuts input cost and TTFT by 50%–90%!
+1. **Prefill Phase (Reading Your Prompt — Parallel, Compute-Bound):**
+   The GPU processes *all* of your input tokens simultaneously to compute the **KV (Key–Value) Cache**.
+   - **Metric driven:** **Model TTFT (Time-to-First-Token)** — network overhead + queue wait + prefill time before the model can emit its first token.
+   - **How Prompt Caching fits in:** When repeated requests share an **exact, byte-identical prefix** (such as a large system prompt, tool definitions, or static reference documents) that exceeds the provider's **minimum cacheable token threshold** (typically 1,024–4,096+ tokens depending on the model) within a **cache TTL window**, the provider can reuse the precomputed KV Cache. On cache hits, this reduces prefill latency and significantly discounts cached input read costs—though **explicit caching** can carry cache-write premiums or storage fees, so caching only pays off when prefixes are actually reused.
 
-2. **Decode Phase (Writing the Answer — Serial, One Token at a Time):**
-   The GPU generates **1 token**, feeds it back into itself, generates the next token, and repeats until finished.
-   - **Metric you feel:** **TPOT (Time-Per-Output-Token)** (in ms/token, or inverted as **tokens/second**).
-   - **Why output tokens cost 3×–10× more than input tokens:** Generating 1,000 tokens one-by-one ties up GPU memory bandwidth far longer than reading 1,000 tokens in parallel.
+2. **Decode Phase (Generating Tokens — Serial, Memory-Bandwidth-Bound):**
+   The GPU generates **one token at a time** autoregressively—including both internal **thinking tokens** (when reasoning is enabled) and visible **output tokens**.
+   - **Metric driven:** **TPOT (Time-Per-Output-Token)** (ms/token, or inverted as **tokens/second**).
+   - **Why output tokens cost significantly more than input tokens:** Because Decode runs serially and streams model weights from GPU memory for every single generated token, output tokens consume far more GPU-seconds per token than parallel Prefill. Across commercial APIs, output tokens typically cost **several times more** than input tokens (commonly ~2×–8× depending on the model), and many models also charge **higher long-context tier rates** once a request crosses a threshold (e.g., >128K or >200K input tokens).
 
-### The Architect's Latency & Cost Formulas
+### Latency & Cost Formulas
+
+Notice the important distinction between **Model TTFT** (end of Prefill) and **User-Visible TTFT** (when the user first sees visible answer text if thinking tokens are generated first):
 
 ```text
-Total Latency  =  TTFT (Network + Prefill + Thinking)
-                + (Visible Output Tokens × TPOT)
+Model TTFT          =  Network + Queue + Prefill(Input Tokens)
+User-Visible TTFT   =  Model TTFT + (Thinking Tokens × TPOT)
+Total Latency       =  Model TTFT + ((Thinking Tokens + Visible Output Tokens) × TPOT)
 
-Total Cost     =  (Uncached Input Tokens × Price_in)
-                + (Cached Input Tokens   × Price_cached)
-                + ((Thinking Tokens + Visible Output Tokens) × Price_out)
+Total Request Cost  =  (Uncached Input Tokens × Price_in)
+                     + (Cached Input Reads    × Price_cache_read)
+                     + (Cache Write / Storage Fees, if explicit caching is used)
+                     + ((Thinking Tokens + Visible Output Tokens) × Price_out)
 ```
 
-### Why Streaming Matters for User Experience
-Without streaming, your app waits for the **entire** answer to finish before printing a single word. With **streaming**, tokens print the instant Prefill finishes—cutting perceived wait time from 6+ seconds down to ~0.5 seconds!
+### Why Streaming Improves User Experience
+Without streaming, your application blocks until the entire Decode phase finishes before displaying anything. With **streaming**, tokens render as soon as Prefill (and any initial non-streamed thinking phase) completes. Total end-to-end latency stays essentially the same, and actual TTFT still depends on prompt size, model size, load, and thinking tokens—but perceived responsiveness in interactive UIs improves dramatically.
 
-#### Copy-Paste & Run: Streaming & Measuring TTFT / TPOT
+#### Copy-Paste & Run: Streaming & Measuring User-Visible TTFT / TPOT
 
 :::tabs
 @tab Google GenAI (Gemini)
@@ -383,12 +403,13 @@ for chunk in client.models.generate_content_stream(model=model_id, contents=prom
 
 total_s = time.perf_counter() - t0
 out_toks = (last_usage.candidates_token_count or 0) if last_usage else 0
+think_toks = (getattr(last_usage, "thoughts_token_count", 0) or 0) if last_usage else 0
 in_toks = (last_usage.prompt_token_count or 0) if last_usage else 0
 tpot_ms = ((total_s - (ttft or total_s)) / max(out_toks, 1)) * 1000
 
 print(f"\n\n--- Metrics ---")
-print(f"TTFT: {ttft:.2f}s | Total: {total_s:.2f}s | TPOT: {tpot_ms:.1f} ms/tok")
-print(f"Tokens -> input: {in_toks}, output: {out_toks}")
+print(f"Visible TTFT: {ttft:.2f}s | Total: {total_s:.2f}s | Visible TPOT: {tpot_ms:.1f} ms/tok")
+print(f"Tokens -> input: {in_toks}, thinking: {think_toks}, visible output: {out_toks}")
 ```
 
 @tab Anthropic (Claude)
@@ -422,7 +443,7 @@ out_toks = final_msg.usage.output_tokens
 tpot_ms = ((total_s - (ttft or total_s)) / max(out_toks, 1)) * 1000
 
 print(f"\n\n--- Metrics ---")
-print(f"TTFT: {ttft:.2f}s | Total: {total_s:.2f}s | TPOT: {tpot_ms:.1f} ms/tok")
+print(f"Visible TTFT: {ttft:.2f}s | Total: {total_s:.2f}s | Visible TPOT: {tpot_ms:.1f} ms/tok")
 print(f"Tokens -> input: {final_msg.usage.input_tokens}, output: {out_toks}")
 ```
 
@@ -456,7 +477,7 @@ out_toks = usage.output_tokens if usage else 0
 tpot_ms = ((total_s - (ttft or total_s)) / max(out_toks, 1)) * 1000
 
 print(f"\n\n--- Metrics ---")
-print(f"TTFT: {ttft:.2f}s | Total: {total_s:.2f}s | TPOT: {tpot_ms:.1f} ms/tok")
+print(f"Visible TTFT: {ttft:.2f}s | Total: {total_s:.2f}s | Visible TPOT: {tpot_ms:.1f} ms/tok")
 if usage:
     print(f"Tokens -> input: {usage.input_tokens}, output: {out_toks}")
 ```
@@ -486,7 +507,7 @@ for chunk in llm.stream(prompt):
 
 total_s = time.perf_counter() - t0
 print(f"\n\n--- Metrics ---")
-print(f"TTFT: {ttft:.2f}s | Total: {total_s:.2f}s")
+print(f"Visible TTFT: {ttft:.2f}s | Total: {total_s:.2f}s")
 ```
 :::
 
@@ -494,35 +515,35 @@ print(f"TTFT: {ttft:.2f}s | Total: {total_s:.2f}s")
 
 ## 4. Controlling Outputs: Sampling, `max_output_tokens` & `finish_reason`
 
-At every decode step, the model assigns a probability to every word/token in its vocabulary (e.g., `"Paris": 92%`, `"Lyon": 4%`, `"London": 1%`). **Sampling controls** let you dial how strictly or creatively it picks from those probabilities.
+At every decode step, the model computes raw scores (**logits**) and turns them into probabilities over its vocabulary (e.g., `"Paris": 92%`, `"Lyon": 4%`, `"London": 1%`). **Sampling controls** govern how the next token is selected:
 
 | Control | Plain-English Meaning | Low Value | High Value |
 | :--- | :--- | :--- | :--- |
-| **`temperature`** | The "creativity / randomness dial" (`0.0` to `2.0`). | `0.0` = almost always picks the #1 most likely token. Consistent & factual. | `1.0–1.4` = takes more creative risks. Diverse, higher chance of drifting off-topic. |
-| **`top_p`** (Nucleus) | Only consider the top tokens whose combined probability reaches `p`. | `0.2` = ignores rare/unusual words completely. | `0.95–1.0` = keeps almost the entire vocabulary tail. |
-| **`top_k`** | Only consider the top `k` candidate tokens (Gemini & Claude; not OpenAI). | `k = 1` = always pick the single top token. | `k = 40–64` = moderate variety. |
-| **`max_output_tokens`** | Hard ceiling on how many tokens the model may generate. | Prevents runaway bills or essays when you want a short answer. | Necessary for long code or detailed analysis. |
-| **`stop_sequences`** | Exact text strings that immediately stop generation when hit. | Great for stopping before unwanted trailing sections. | Keep short (usually ≤ 5 sequences). |
+| **`temperature`** | Scales the sharpness of the probability distribution. **Range varies by vendor:** `0.0–1.0` on Anthropic Claude; `0.0–2.0` on Gemini & OpenAI. | `0.0` = **greedy decoding** (selects the argmax highest-logit token). Focused & repeatable. | Higher values flatten probabilities, increasing diversity and risk of off-topic drift. |
+| **`top_p`** (Nucleus) | Keeps only the smallest top set of tokens whose cumulative probability ≥ `p`. | `0.2` = drops low-probability tail tokens completely. | `0.95–1.0` = considers nearly the full probability tail. |
+| **`top_k`** | Hard cap keeping only the top `k` candidate tokens (supported by Gemini & Claude; not OpenAI). | `k = 1` behaves like greedy decoding. | `k = 40–64` permits moderate variation. |
+| **`max_output_tokens`** | Hard cap on generated tokens. On reasoning models, **thinking tokens share this budget** (details in Section 6). | Caps cost and forces concise answers. | Required for long code generation or deep analysis. |
+| **`stop_sequences`** | Exact strings that immediately halt generation when produced. | Useful to prevent trailing chatter after a delimiter. | Keep short (usually ≤ 5 sequences). |
 
 ### Practical Tuning Cheat Sheet
 
-| What You Are Building | Recommended `temperature` | Tip |
+| What You Are Building | Recommended `temperature` | Notes |
 | :--- | :---: | :--- |
-| JSON extraction, SQL generation, classification, tool calling | **`0.0` – `0.2`** | Keep focused and predictable. |
-| Q&A, customer support, RAG answers, summaries | **`0.2` – `0.5`** | Natural prose without wild invention. |
-| Brainstorming, ad copy, creative stories | **`0.7` – `1.0`** | Tweak `temperature` OR `top_p`, not both aggressively. |
-| Reasoning / Thinking models | **Provider default** | Keep default (`1.0`) when thinking is active; some models reject custom temperature with thinking enabled. |
+| JSON extraction, SQL generation, classification, tool calling | **`0.0` – `0.2`** | Pair with strict schema validation (Module 03). |
+| Q&A, customer support, RAG answers, summaries | **`0.2` – `0.5`** | Clear prose without erratic leaps. |
+| Brainstorming, ad copy, creative writing | **`0.7` – `1.0`** | Adjust `temperature` OR `top_p`, rarely both aggressively. |
+| Reasoning / Thinking models | **Provider default** | Anthropic extended thinking **requires** `temperature=1` (and disallows `top_k`); OpenAI reasoning models ignore/reject `temperature`; Gemini thinking models recommend keeping default `1.0` so reasoning chains don't loop or degrade. |
 
 > [!WARNING]
-> **Common Myth:** "`temperature = 0` makes outputs 100% identical forever."  
-> In reality, it makes outputs *near*-deterministic. GPU floating-point batching and Mixture-of-Experts (MoE) routing can still cause tiny variations on near-ties. Never rely on `temperature=0` alone for strict JSON or security guarantees—always validate in Python.
+> **Common Myth:** "`temperature = 0` makes hosted LLMs 100% bitwise deterministic."  
+> Even greedy decoding (`temperature = 0`) is only *near*-deterministic on hosted APIs: floating-point non-associativity under dynamic server-side batching and Sparse Mixture-of-Experts (MoE) routing can still break close logit ties differently across runs. Always validate outputs in code.
 
 ### Always Check `finish_reason` / `stop_reason`!
-When an API call returns HTTP `200 OK`, it only means the network succeeded—**not** that the model finished its sentence! Always inspect *why* it stopped:
+HTTP `200 OK` only confirms the API request succeeded—**not** that the model finished its thought. Always inspect why generation stopped:
 - **`STOP` / `end_turn` / `completed`**: Normal completion.
-- **`MAX_TOKENS` / `max_tokens` / `incomplete`**: **Silent truncation!** Your JSON is cut in half and `json.loads()` will crash unless you check this first.
-- **`SAFETY` / `refusal`**: Blocked by safety filters—display a safe fallback message.
-- **`TOOL_CALL` / `tool_use`**: The model paused to ask your code to run a tool (Module 05).
+- **`MAX_TOKENS` / `max_tokens` / `incomplete`**: **Silent truncation!** Your JSON may be cut mid-string and crash `json.loads()`.
+- **`SAFETY` / `refusal`**: Blocked by safety filters—return a graceful fallback.
+- **`TOOL_CALL` / `tool_use`**: The model paused so your code can execute a tool (Module 05).
 
 #### Copy-Paste & Run: Temperature Experiment + Catching Silent Truncation
 
@@ -575,7 +596,7 @@ load_dotenv()
 client = anthropic.Anthropic()
 model_id = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-5")
 
-# 1. Compare temperature 0.0 vs 1.0 (Claude temperature range is 0.0 to 1.0)
+# 1. Compare temperature 0.0 vs 1.0 (Anthropic temperature range is 0.0 to 1.0)
 prompt = "Invent a 3-word codename for an AI firewall. Reply with ONLY the codename."
 for temp in (0.0, 1.0):
     runs = []
@@ -674,26 +695,33 @@ if str(finish_reason).endswith("MAX_TOKENS"):
 
 ## 5. Context Window vs. Effective Context (Preview)
 
-Think of the **Context Window** as the size of the model's **working desk** (measured in tokens: e.g., 128K, 200K, 1M, or 2M tokens). Everything the model can see on this request—your instructions, chat history, documents, tool outputs, and its own reply—must fit on that desk.
+Think of the **Context Window** as the size of the model's **working desk** (measured in tokens: e.g., 128K, 200K, 1M, or 2M tokens). Everything the model sees on a request—instructions, chat history, documents, tool outputs, and its reply—must fit inside that window.
 
-Here is the crucial distinction beginners learn early and architects design around every day:
-- **Advertised Context Window:** The maximum pile of paper the desk can hold before the API throws an error (`400 Context Length Exceeded`).
-- **Effective Context Window (Attention Budget):** How much information the model can actually track with sharp accuracy. Just like a human working at a cluttered desk buried under 500 sticky notes, stuffing irrelevant logs and old tool outputs into the prompt causes **Context Rot** (missed instructions, higher latency, and wasted money).
+Every developer should distinguish two very different limits:
+- **Advertised Context Window:** The maximum token count the API accepts before returning a context-length error.
+- **Effective Context Window (Attention Budget):** The volume of context over which the model maintains sharp recall and instruction adherence. Stuffing noisy logs and stale tool outputs into a giant window triggers **Context Rot** (degraded recall, higher latency, and higher bills—including long-context pricing tiers).
 
-In **Module 04**, we will build full engineering strategies for managing this desk: **turn deletion, stale tool-output clearing, invariant-preserving compaction, progressive disclosure, and prompt caching**.
+In **Module 04**, we will engineer systematic solutions: **turn truncation, stale tool-output deletion, invariant-preserving compaction, progressive disclosure, and prompt caching**.
 
 ---
 
 ## 6. Standard Models vs. Reasoning ("Thinking") Models
 
-Imagine asking someone two very different questions:
+Imagine two very different questions:
 1. *"What is the capital of France?"* → Instant recall. No scratchpad needed.
-2. *"A pipeline has 3 sequential stages A (40ms), B (120ms), C (60ms). Stage B runs 2 parallel calls of 120ms each, and we cache only ONE of them down to 10ms. What is the new total latency?"* → If you blurt out an answer immediately, it is easy to subtract 110ms by mistake! If you pause and sketch it on a scratchpad, you realize the parallel stage still waits for the slower 120ms call (`max(10, 120) = 120ms`), so the total stays `220ms`.
+2. *"A pipeline has 3 sequential stages A (40ms), B (120ms), C (60ms). Stage B runs 2 parallel calls of 120ms each, and we cache only ONE of them down to 10ms. What is the new total latency?"* → Blurting out an answer often subtracts 110ms by mistake. Pausing on a scratchpad shows that parallel stage B still waits for the slower 120ms call (`max(10, 120) = 120ms`), so total latency stays `220ms`.
 
-**Reasoning ("Thinking") Models** work the exact same way: before printing their answer, they generate private **thinking tokens** (an internal scratchpad) to plan, verify constraints, and catch mistakes.
+**Reasoning ("Thinking") Models** use **test-time compute**: during the Decode phase, they generate internal **thinking/reasoning tokens** to plan, check constraints, and catch errors before emitting the visible answer.
+
+### How Thinking Budgets & Billing Work Across Vendors
+- **Billing & Latency:** Across major vendors, thinking/reasoning tokens are billed at **output-token rates** and execute serially before the first visible answer token streams (increasing User-Visible TTFT).
+- **Budget & `max_output_tokens` Accounting:**
+  - **Google Gemini (`google-genai`):** Hybrid thinking models (such as `gemini-2.5-flash`) accept `ThinkingConfig(thinking_budget=0)` to disable thinking or a positive token cap; always-on thinking models (such as `gemini-2.5-pro`) do not allow disabling thinking completely, and newer Gemini 3 models also expose `thinking_level`. Thinking tokens are reported in `usage_metadata.thoughts_token_count` and share the `max_output_tokens` limit.
+  - **Anthropic Claude:** Uses `thinking={"type": "enabled", "budget_tokens": N}` (or adaptive effort on newer models) where `budget_tokens` must be strictly less than `max_tokens` (`max_tokens` covers both thinking + visible output) and `temperature` must remain `1`.
+  - **OpenAI Responses API:** Uses `reasoning={"effort": "low" | "medium" | "high"}` on reasoning models; reasoning tokens appear in `usage.output_tokens_details` and count toward `max_output_tokens`.
 
 > [!CAUTION]
-> **The Hidden Cost & Latency Rule:** Thinking tokens are **billed as output tokens** and run *before* the user sees the first word (increasing TTFT). Turn thinking **OFF or LOW** for simple classification/extraction/FAQs, and turn it **ON** (with a budget cap!) for multi-step debugging, architecture, math, and complex agent planning.
+> **Cost & Latency Trap:** Never leave unconstrained thinking enabled on simple classification, routing, or FAQ lookups—burning 1,500 thinking tokens on a yes/no classification inflates both latency and output-token spend for zero accuracy benefit.
 
 #### Copy-Paste & Run: Controlling Thinking / Reasoning Budgets
 
@@ -708,6 +736,8 @@ from google.genai import types
 
 load_dotenv()
 client = genai.Client()
+# Note: thinking_budget=0 works on hybrid models (e.g., gemini-2.5-flash);
+# always-on thinking models (e.g., gemini-2.5-pro) require a positive budget.
 model_id = os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash")
 
 puzzle = (
@@ -731,7 +761,7 @@ for label, budget in (("Thinking OFF (budget=0)", 0), ("Thinking ON (budget=1024
     u = resp.usage_metadata
     think_toks = getattr(u, "thoughts_token_count", 0) or 0
     print(f"\n=== {label} ===")
-    print(f"Latency: {elapsed:.2f}s | Thinking tokens: {think_toks} | Output tokens: {u.candidates_token_count}")
+    print(f"Latency: {elapsed:.2f}s | Thinking tokens: {think_toks} | Visible output tokens: {u.candidates_token_count}")
     print(resp.text.strip())
 ```
 
@@ -753,7 +783,7 @@ puzzle = (
     "Give the final number in ms and a 2-sentence explanation."
 )
 
-# Extended thinking requires max_tokens > budget_tokens (and default temperature=1)
+# Extended thinking requires max_tokens > budget_tokens and default temperature=1
 t0 = time.perf_counter()
 resp = client.messages.create(
     model=model_id,
@@ -835,20 +865,24 @@ for label, budget in (("Thinking OFF", 0), ("Thinking ON", 1024)):
 
 ---
 
+:::stage 3 | Architecture & Production Thinking
+Step into the Architect's seat: cross-vendor model selection, routing flows, real portability trade-offs, lifecycle hygiene, and incident troubleshooting.
+:::
+
 ## 7. Architect's View: Model Families, Routing & Lifecycle
 
-Now let's step into the **Architect's seat**. Model version numbers change every few months, so never memorize a static list—learn the **three universal tiers** shared by every major AI vendor and cloud platform:
+Point-release model names evolve across providers, so architects organize models into **three universal capability tiers** rather than memorizing a static list:
 
 | Capability Tier | Best For | Google (AI Studio / Vertex AI) | Anthropic (Claude) | OpenAI | AWS Bedrock (Multi-Model) | Microsoft Foundry (Multi-Model) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier A: Lite / Mini** *(Cheapest & Fastest)* | Routing, classification, PII scrubbing, high-volume extraction, sub-second UX | Gemini Flash-Lite (`gemini-*-flash-lite`) | Claude Haiku family | GPT Mini / Nano family | Amazon Nova Micro/Lite, Claude Haiku, Llama 8B | Phi family, GPT Mini/Nano, Mistral Small |
+| **Tier A: Lite / Mini** *(Cheapest & Fastest)* | Routing, classification, PII scrubbing, high-volume extraction, low-latency UX | Gemini Flash-Lite (`gemini-*-flash-lite`) | Claude Haiku family | GPT Mini / Nano family | Amazon Nova Micro/Lite, Claude Haiku, Llama 8B | Phi family, GPT Mini/Nano, Mistral Small |
 | **Tier B: Workhorse** *(Best Value Default)* | General chat, RAG synthesis, everyday coding, most production agents | Gemini Flash (`gemini-*-flash`) | Claude Sonnet family | GPT flagship (standard) | Claude Sonnet, Amazon Nova Pro, Llama 70B+ | GPT flagship, Claude Sonnet, DeepSeek |
 | **Tier C: Frontier / Deep Reasoning** *(Max Intelligence)* | Complex architecture, hard debugging, autonomous long-horizon agents | Gemini Pro (`gemini-*-pro`) | Claude Opus family | Frontier Pro / High-Reasoning models | Claude Opus, DeepSeek-R1, Nova Premier | Frontier GPT/o-series, DeepSeek-R1 |
 
 ### Open-Weight Models & Self-Hosting vs. Managed APIs
-Open-weight families (**Google Gemma**, **Meta Llama**, **Qwen**, **DeepSeek**, **Mistral**) can run either on serverless cloud endpoints (Vertex AI Model Garden, Bedrock, Foundry) or on your own GPUs (vLLM / Ollama).
-- **Start with Managed APIs:** Zero GPU operations, instant access to frontier models, pay only for tokens used.
-- **Self-host Open-Weight Models only when:** Strict air-gapped/on-prem rules forbid external APIs, you have steady 24/7 high traffic where reserved GPUs beat per-token billing, or you need deep custom fine-tuning.
+Open-weight families (**Google Gemma**, **Meta Llama**, **Qwen**, **DeepSeek**, **Mistral**) can run either on serverless cloud endpoints (Vertex AI Model Garden, AWS Bedrock, Microsoft Foundry) or on self-hosted GPUs (vLLM / Ollama).
+- **Default to Managed APIs:** Zero GPU operations, instant access to frontier capabilities, elastic pay-per-token billing.
+- **Self-host Open-Weight Models when:** Strict air-gapped or on-prem data residency prohibits external APIs, predictable 24/7 high utilization makes reserved GPU clusters cheaper than per-token APIs, or you require heavy custom weight fine-tuning.
 
 ### Model Routing Decision Flow
 
@@ -856,17 +890,27 @@ Open-weight families (**Google Gemma**, **Meta Llama**, **Qwen**, **DeepSeek**, 
 flowchart TD
     Req["Incoming User / System Task"] --> Q1{"Can normal Python/SQL<br/>solve this deterministically?"}
     Q1 -- "Yes" --> Code["Use Deterministic Code<br/>(Zero LLM cost/hallucination)"]
-    Q1 -- "No" --> Q2{"Simple classification, extraction,<br/>or latency < 1s required?"}
-    Q2 -- "Yes" --> Lite["Tier A: Lite / Flash-Lite<br/>(Thinking OFF, temp ~0)"]
+    Q1 -- "No" --> Q2{"Simple classification, extraction,<br/>or strict low-latency required?"}
+    Q2 -- "Yes" --> Lite["Tier A: Lite / Flash-Lite<br/>(Thinking OFF, low temp)"]
     Q2 -- "No" --> Q3{"Deep multi-step reasoning,<br/>hard code, or high-stakes?"}
     Q3 -- "No" --> Workhorse["Tier B: Workhorse / Flash / Sonnet<br/>(Low/Medium thinking)"]
     Q3 -- "Yes" --> Frontier["Tier C: Frontier / Pro / Opus<br/>(Reasoning ON + Eval Guardrails)"]
 ```
 
-### Never Hardcode Model Strings — Discover Active Models Dynamically
-Providers ship three ID types: **Pinned Stable** (reproducible, track deprecation dates), **Preview** (`*-preview-*`, fast-moving, never leave unguarded in critical prod), and **Rolling Aliases** (convenient in dev, can silently shift behavior in prod).
+### The Reality of Model Portability (Why Production Switching Is Not "5 Minutes")
+While a wrapper library (such as LangChain or LiteLLM) lets you swap a basic "Hello World" call in minutes, **migrating a production GenAI system between vendors is a real engineering effort**, not a one-line config change:
+- **Prompt & Formatting Sensitivity:** Prompts tuned for one model family (e.g., XML tags on Claude vs. Markdown sections on Gemini/GPT) frequently behave differently on another.
+- **Tool Calling & Structured Output Semantics:** JSON Schema feature support, strict mode coverage, and parallel tool-calling behavior differ across providers.
+- **Caching & Reasoning APIs:** Prompt caching thresholds, TTLs, and explicit vs. implicit caching—as well as thinking-budget controls—do not map 1:1.
+- **Safety Filters, Quotas & Evals:** Refusal thresholds, rate limits, and edge-case failure modes shift, requiring a full **golden evaluation suite** (Module 13) before switching production traffic.
 
-Always store model IDs in `.env` / config by *logical role* (`FAST_MODEL`, `REASONING_MODEL`) and run this quick discovery script whenever checking what models your API key supports:
+### Model Lifecycle & Dynamic Discovery
+Providers offer three classes of model IDs, with deprecation timelines that vary significantly by tier (preview snapshots may retire within months, while stable enterprise GA releases on Vertex AI, Bedrock, or Foundry often carry 12–24+ month support windows):
+1. **Pinned Stable Versions:** Best for production reproducibility—behavior does not silently shift, *provided* you monitor vendor deprecation notices.
+2. **Preview / Experimental IDs (`*-preview-*`):** Great for early evaluation; never deploy unguarded to critical production without fallback routing.
+3. **Rolling Aliases (`*-latest`):** Convenient for quick prototyping, risky in production because silent underlying upgrades can alter output formatting.
+
+Store model IDs in `.env` / configuration by *logical role* (`FAST_MODEL`, `WORKHORSE_MODEL`, `REASONING_MODEL`) and verify active IDs dynamically:
 
 :::tabs
 @tab Google GenAI (Gemini)
@@ -918,7 +962,7 @@ for mid in models[:25]:
 
 ## 8. Architect's Scenario Checks
 
-Practice thinking like a GenAI Architect! Read each real-world scenario, decide what you would do, then click to reveal the analysis.
+Practice thinking like a GenAI Architect! Read each production incident, decide your diagnosis and fix, then expand the analysis.
 
 ### Scenario 1: The "Frozen" Customer Support UI
 > Your team upgraded a customer support chatbot from a fast standard model to a flagship reasoning model. Accuracy improved slightly, but users now complain that the screen stays completely blank for **9–14 seconds** even on simple questions like *"What are your support hours?"*.
@@ -928,13 +972,13 @@ Practice thinking like a GenAI Architect! Read each real-world scenario, decide 
 
 **Root Causes:**
 1. **No Model Routing:** Simple FAQ queries are hitting a slow Tier C reasoning model instead of a Tier A Lite/Flash model (or a static FAQ lookup).
-2. **Unbounded Thinking Tokens:** The reasoning model generates hundreds/thousands of hidden thinking tokens *before* emitting the first visible word, ballooning TTFT to 9–14s.
-3. **Missing Streaming:** If using a blocking call instead of streaming, users wait for the entire decode phase before seeing anything.
+2. **Unbounded Thinking Tokens:** The reasoning model generates hundreds or thousands of serial thinking tokens *before* emitting the first visible word, inflating User-Visible TTFT to 9–14s.
+3. **Missing Streaming:** If using a blocking call instead of streaming, users wait for the entire Decode phase before seeing any text.
 
 **Fix:**
-- Add a lightweight intent router so simple FAQs resolve in `< 500ms` via a Tier A model with thinking disabled (`thinking_budget=0`).
+- Add a lightweight intent router so simple FAQs resolve quickly via a Tier A model with thinking disabled (or a deterministic FAQ lookup).
 - Stream all user-facing responses (`generate_content_stream` / `messages.stream`).
-- Reserve reasoning models—with a bounded thinking budget—strictly for escalated troubleshooting intents.
+- Reserve reasoning models—with an explicit thinking budget cap—strictly for escalated multi-step troubleshooting intents.
 
 </details>
 
@@ -945,14 +989,14 @@ Practice thinking like a GenAI Architect! Read each real-world scenario, decide 
 <summary>Reveal Architect's Analysis</summary>
 
 **Root Causes:**
-1. **Output Token Bloat:** Asking for detailed explanations generated ~250 output tokens × 500,000 = 125M output tokens—and output tokens cost 3×–10× more than input tokens.
+1. **Output Token Bloat:** Asking for detailed explanations generated ~250 output tokens × 500,000 = 125M output tokens—and output tokens typically cost several times more than input tokens.
 2. **Over-provisioned Model Tier:** 8-class ticket classification is a classic Tier A (Lite/Flash-Lite) task, not a frontier reasoning task.
-3. **No Caching & No Batch API:** Re-sending the same 1,500-token rubric 500,000 times without Prompt Caching re-billed 750M identical input tokens, and synchronous calls missed ~50% Batch API discounts.
+3. **Missed Caching & Batch Pricing:** Re-sending the same 1,500-token rubric 500,000 times without caching re-billed 750M identical input tokens, and synchronous real-time calls missed asynchronous **Batch API** discounts (commonly ~50% lower pricing in exchange for up to ~24-hour turnaround SLAs).
 
 **Fix:**
-- Validate a Tier A Lite/Flash model on 200 labeled tickets.
+- Validate a Tier A Lite/Flash model on a labeled golden dataset (e.g., 200+ representative tickets).
 - Output compact JSON (`{"category": "billing", "confidence": 0.94}`) → drops output from ~250 tokens to ~15 tokens.
-- Enable **Prompt Caching** on the shared rubric and use the provider's **Batch API** for overnight jobs (85%–95% cost reduction).
+- Use the provider's **Batch API** for overnight processing, and enable **Prompt Caching** on the shared rubric *provided the static prefix meets the target model's minimum cacheable token threshold* (commonly 1,024–4,096+ tokens; if a 1,500-token prefix falls below a model's threshold, batching + tier downgrade + compact output still deliver major savings). Combined, these optimizations typically cut costs dramatically (often 80%+ depending on exact vendor pricing tiers and cache hit rates).
 
 </details>
 
@@ -963,12 +1007,12 @@ Practice thinking like a GenAI Architect! Read each real-world scenario, decide 
 <summary>Reveal Architect's Analysis</summary>
 
 **Root Cause:**
-HTTP `200 OK` only confirms the request succeeded—not that generation completed. Dense contracts exceeded `1024` output tokens, halting mid-string with `finish_reason = MAX_TOKENS` (`stop_reason = max_tokens` in Claude, `status = incomplete` in OpenAI).
+HTTP `200 OK` only confirms the API call succeeded—not that generation completed. Dense contracts exceeded `1024` output tokens (or shared thinking tokens consumed part of that cap), halting mid-string with `finish_reason = MAX_TOKENS` (`stop_reason = max_tokens` in Claude, `status = incomplete` in OpenAI).
 
 **Fix:**
-1. **Always check `finish_reason` / `stop_reason` before parsing.** Treat truncation as a recoverable error, never valid JSON.
-2. Size `max_output_tokens` for P99 complexity (accounting for any thinking tokens).
-3. For huge documents, extract section-by-section instead of forcing one massive JSON blob (paired with strict schemas in Module 03).
+1. **Always check `finish_reason` / `stop_reason` / `status` before parsing.** Treat truncation as a recoverable error, never valid JSON.
+2. Size `max_output_tokens` for P99 document complexity (accounting for any thinking tokens).
+3. For very large documents, extract section-by-section instead of forcing one massive JSON payload, paired with strict structured output schemas (Module 03).
 
 </details>
 
@@ -976,11 +1020,11 @@ HTTP `200 OK` only confirms the request succeeded—not that generation complete
 
 ## 9. Key Takeaways & Companion Lab Scripts
 
-- **Start Simple:** An LLM is a stateless, probabilistic next-token predictor—use it for language & judgment, and keep exact math/rules in Python & SQL.
-- **Tokens Drive Everything:** English ≈ 4 chars/token; JSON, code, non-English scripts, and media consume tokens differently—measure with `count_tokens()`.
-- **Prefill vs. Decode:** Input tokens drive **TTFT** (parallel, cacheable); output + thinking tokens drive **TPOT** and most of your **cost**. Always stream user-facing chat!
-- **Guard Your Outputs:** Tune `temperature` to the task, bound thinking budgets, and **always** check `finish_reason` to catch silent `MAX_TOKENS` truncation.
-- **Think in Tiers, Not Hardcoded Names:** Abstract models into `FAST`, `WORKHORSE`, and `REASONING` tiers in `.env`.
+- **Start Simple:** An LLM is a stateless, probabilistic next-token predictor—use it for language & judgment, and keep exact math, live lookups, and permissions in deterministic code/tools.
+- **Tokens Drive Cost & Capacity:** Measure with `count_tokens()` across prose, JSON, code, non-English scripts, and media rather than guessing.
+- **Prefill vs. Decode:** Parallel Prefill drives **Model TTFT** (and enables Prompt Caching when prefixes exceed model thresholds); serial Decode (both thinking + visible output tokens) drives **TPOT**, **User-Visible TTFT**, and most of your bill.
+- **Guard Your Outputs:** Respect vendor temperature ranges (`0.0–1.0` on Claude vs. `0.0–2.0` on Gemini/OpenAI), bound thinking budgets, and **always** check `finish_reason` to catch `MAX_TOKENS` truncation.
+- **Architect for Change:** Externalize logical model tiers (`FAST`, `WORKHORSE`, `REASONING`) in `.env`, discover active models via API, and treat production cross-vendor migration as a full eval-backed engineering change.
 
 ### Ready-to-Run Companion Files in `labs/01_llm_fundamentals/`
 If you prefer running pre-saved scripts instead of copy-pasting from above:

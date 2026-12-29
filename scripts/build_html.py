@@ -60,6 +60,8 @@ def slugify(text: str, used: dict[str, int]) -> str:
 
 def strip_markdown(text: str) -> str:
     text = re.sub(r"```[\s\S]*?```", " ", text)
+    text = re.sub(r"^:::(?:stage\s+\d+\s*\|\s*|tabs)?", " ", text, flags=re.M)
+    text = re.sub(r"^@tab\s+", "", text, flags=re.M)
     text = re.sub(r"`([^`]+)`", r"\1", text)
     text = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
@@ -218,6 +220,35 @@ class MarkdownRenderer:
                         f'<pre><code class="{lang_cls}">{html.escape(code_body)}</code></pre>'
                         "</div>"
                     )
+                continue
+
+            # Learning stage banner (:::stage <num> | <Title> ... :::)
+            stage_m = re.match(r"^:::stage\s+(\d+)\s*\|\s*(.+)$", stripped)
+            if stage_m:
+                stage_num = stage_m.group(1).strip()
+                stage_title = stage_m.group(2).strip()
+                i += 1
+                desc_lines: list[str] = []
+                while i < n and lines[i].strip() != ":::":
+                    if lines[i].strip():
+                        desc_lines.append(lines[i].strip())
+                    i += 1
+                if i < n and lines[i].strip() == ":::":
+                    i += 1  # consume closing :::
+                slug_source = f"Stage {stage_num} {stage_title.replace('&', 'and')}"
+                slug = slugify(slug_source, self._used_slugs)
+                toc_label = f"Stage {stage_num}: {strip_markdown(stage_title)}"
+                self.headings.append({"level": 2, "id": slug, "text": toc_label})
+                desc_html = self.render_inline(" ".join(desc_lines)) if desc_lines else ""
+                stage_cls = f"stage-banner stage-{stage_num}"
+                out.append(
+                    f'<section id="{slug}" class="{stage_cls}" aria-label="{html.escape(toc_label)}">'
+                    f'<div class="stage-kicker">Stage {html.escape(stage_num)}</div>'
+                    f'<div class="stage-title">{self.render_inline(stage_title)}'
+                    f'<a class="anchor-link" href="#{slug}" aria-label="Link to stage">#</a></div>'
+                    + (f'<p class="stage-desc">{desc_html}</p>' if desc_html else "")
+                    + "</section>"
+                )
                 continue
 
             # Interactive multi-tab block (:::tabs ... @tab Label ... :::)
@@ -409,7 +440,7 @@ class MarkdownRenderer:
                 ns = nxt.strip()
                 if (
                     not ns
-                    or re.match(r"^(#{1,6}\s|```|~~~|>|(-{3,}|\*{3,}|_{3,})$|<details|:::tabs)", ns, flags=re.I)
+                    or re.match(r"^(#{1,6}\s|```|~~~|>|(-{3,}|\*{3,}|_{3,})$|<details|:::tabs|:::stage)", ns, flags=re.I)
                     or re.match(r"^\s*([-*+]|\d+\.)\s+", nxt)
                     or ("|" in ns and i + 1 < n and self._is_table_divider(lines[i + 1]))
                 ):
@@ -1044,6 +1075,45 @@ blockquote p:last-child { margin-bottom: 0; }
 .tab-panel .code-block { margin: 6px 0 12px; }
 .tab-panel p:first-child { margin-top: 2px; font-size: 0.9rem; color: var(--text-muted); }
 
+/* Learning Stage Banners (3-Stage Visual Separation) */
+.stage-banner {
+  margin: 34px 0 20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+}
+.stage-banner.stage-1 { border-left-color: #16a34a; }
+.stage-banner.stage-2 { border-left-color: #2563eb; }
+.stage-banner.stage-3 { border-left-color: #7c3aed; }
+.stage-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.stage-banner.stage-1 .stage-kicker { background: var(--badge-beg-bg); color: var(--badge-beg-fg); }
+.stage-banner.stage-2 .stage-kicker { background: var(--accent-soft); color: var(--accent-text); }
+.stage-banner.stage-3 .stage-kicker { background: var(--badge-adv-bg); color: var(--badge-adv-fg); }
+.stage-title {
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.stage-title:hover .anchor-link { opacity: 1; }
+.stage-desc {
+  margin: 6px 0 0 !important;
+  font-size: 0.93rem;
+  color: var(--text-muted);
+}
+
 /* Scenario Collapsibles */
 .scenario-details {
   margin: 14px 0 22px;
@@ -1506,20 +1576,34 @@ def build() -> None:
 
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
-    # Collect ordered pages that exist on disk
+    # Collect ordered pages to build; fail loudly if a published source is missing
     all_pages: list[dict[str, Any]] = []
+    missing_published: list[str] = []
+
     home = dict(manifest["home"])
-    if (ROOT / home["source"]).exists():
+    home_src = ROOT / home["source"]
+    if home_src.exists():
         all_pages.append(home)
+    else:
+        missing_published.append(f"home ({home['id']}): {home['source']}")
 
     for track in manifest["tracks"]:
         for mod in track["modules"]:
             src = ROOT / mod["source"]
+            status = mod.get("status", "planned")
             if src.exists():
                 entry = dict(mod)
                 entry["track_id"] = track["id"]
                 entry["track_badge"] = track["badge"]
                 all_pages.append(entry)
+            elif status == "published":
+                missing_published.append(f"module {mod['id']}: {mod['source']}")
+
+    if missing_published:
+        print("Error: Missing published Markdown source file(s):", file=sys.stderr)
+        for item in missing_published:
+            print(f"  - {item}", file=sys.stderr)
+        sys.exit(1)
 
     existing_outputs = {p["output"] for p in all_pages}
 

@@ -1,12 +1,13 @@
 {
   "title": "GenAI Zero-to-Architect Course",
   "subtitle": "From Complete Beginner to GenAI Developer & Enterprise Architect (Python + Multi-SDK)",
-  "version": "1.0",
+  "version": "1.1",
   "home": {
     "id": "index",
     "title": "Course Home & Roadmap",
     "source": "docs/index.md",
-    "output": "index.html"
+    "output": "index.html",
+    "status": "published"
   },
   "tracks": [
     {
@@ -21,7 +22,8 @@
           "title": "LLM Internals, Model Families & Selection",
           "source": "docs/01-beginner/01-llm-fundamentals.md",
           "output": "01-beginner/01-llm-fundamentals.html",
-          "domains": ["CCAR-P D6", "AWS D1", "GCP Core"]
+          "status": "published",
+          "domains": ["CCAR-P D2", "AWS AIP-C01 D1", "GCP GenAI Leader D1"]
         },
         {
           "id": "02-messages-api",
@@ -29,7 +31,8 @@
           "title": "Messages API & Stateful vs. Stateless Paradigms",
           "source": "docs/01-beginner/02-messages-api.md",
           "output": "01-beginner/02-messages-api.html",
-          "domains": ["CCAR-P D1"]
+          "status": "planned",
+          "domains": ["CCAR-P D3"]
         },
         {
           "id": "03-prompt-engineering-structured-output",
@@ -37,7 +40,8 @@
           "title": "Prompt Engineering & Structured Outputs",
           "source": "docs/01-beginner/03-prompt-engineering-structured-output.md",
           "output": "01-beginner/03-prompt-engineering-structured-output.html",
-          "domains": ["CCAR-F D4", "CCAR-P D6"]
+          "status": "planned",
+          "domains": ["CCAR-F D4", "CCAR-P D2"]
         },
         {
           "id": "04-context-window-engineering",
@@ -45,7 +49,8 @@
           "title": "Context Window: History, Compaction, Deletion & Caching",
           "source": "docs/01-beginner/04-context-window-engineering.md",
           "output": "01-beginner/04-context-window-engineering.html",
-          "domains": ["CCAR-F D5", "CCAR-P D6"]
+          "status": "planned",
+          "domains": ["CCAR-F D5", "CCAR-P D2"]
         },
         {
           "id": "05-tools-internal-external",
@@ -53,7 +58,8 @@
           "title": "Tools: Internal vs. External & Reliable Tool Design",
           "source": "docs/01-beginner/05-tools-internal-external.md",
           "output": "01-beginner/05-tools-internal-external.html",
-          "domains": ["CCAR-F D2", "CCAR-P D1"]
+          "status": "planned",
+          "domains": ["CCAR-F D2", "CCAR-P D3"]
         }
       ]
     },
@@ -69,7 +75,8 @@
           "title": "Workflows vs. Agents & Building the Agent Loop",
           "source": "docs/02-intermediate/06-agent-loop.md",
           "output": "02-intermediate/06-agent-loop.html",
-          "domains": ["CCAR-F D1", "CCAR-P D2"]
+          "status": "planned",
+          "domains": ["CCAR-F D1", "CCAR-P D1"]
         },
         {
           "id": "07-rag-hybrid-agentic",
@@ -77,7 +84,8 @@
           "title": "RAG, Hybrid Retrieval & Agentic RAG",
           "source": "docs/02-intermediate/07-rag-hybrid-agentic.md",
           "output": "02-intermediate/07-rag-hybrid-agentic.html",
-          "domains": ["AWS D1", "GCP RAG"]
+          "status": "planned",
+          "domains": ["AWS AIP-C01 D1", "GCP GenAI Leader D3"]
         },
         {
           "id": "08-mcp-protocol",
@@ -85,7 +93,8 @@
           "title": "MCP (Model Context Protocol) Deep Dive",
           "source": "docs/02-intermediate/08-mcp-protocol.md",
           "output": "02-intermediate/08-mcp-protocol.html",
-          "domains": ["CCAR-F D2", "CCAR-P D1"]
+          "status": "planned",
+          "domains": ["CCAR-F D2", "CCAR-P D3"]
         },
         {
           "id": "09-hooks-and-local-sdks",
@@ -93,7 +102,8 @@
           "title": "Pre-Tool / Post-Tool Hooks & Local SDK Agents",
           "source": "docs/02-intermediate/09-hooks-and-local-sdks.md",
           "output": "02-intermediate/09-hooks-and-local-sdks.html",
-          "domains": ["CCAR-F D1", "CCAR-P D4", "CCAR-P D7"]
+          "status": "planned",
+          "domains": ["CCAR-F D1", "CCAR-P D5", "CCAR-P D7"]
         },
         {
           "id": "10-autonomous-multi-agent",
@@ -101,7 +111,8 @@
           "title": "Autonomous Agents, Memory & Multi-Agent Patterns",
           "source": "docs/02-intermediate/10-autonomous-multi-agent.md",
           "output": "02-intermediate/10-autonomous-multi-agent.html",
-          "domains": ["CCAR-F D1", "CCAR-P D2"]
+          "status": "planned",
+          "domains": ["CCAR-F D1", "CCAR-P D1"]
         }
       ]
     },
@@ -117,6 +128,7 @@
           "title": "Inside Code & IDE Agents (Antigravity, Claude Code, Codex)",
           "source": "docs/03-advanced/11-code-agents-architecture.md",
           "output": "03-advanced/11-code-agents-architecture.html",
+          "status": "planned",
           "domains": ["CCAR-F D3", "CCAR-P D7"]
         },
         {
@@ -125,7 +137,8 @@
           "title": "Cloud & Managed Agent Architectures (GCP, AWS, Azure)",
           "source": "docs/03-advanced/12-cloud-managed-agents.md",
           "output": "03-advanced/12-cloud-managed-agents.html",
-          "domains": ["CCAR-P D1", "CCAR-P D2"]
+          "status": "planned",
+          "domains": ["CCAR-P D1", "CCAR-P D3"]
         },
         {
           "id": "13-evals-observability-finops",
@@ -133,7 +146,8 @@
           "title": "Evaluation, Testing, Observability & FinOps",
           "source": "docs/03-advanced/13-evals-observability-finops.md",
           "output": "03-advanced/13-evals-observability-finops.html",
-          "domains": ["CCAR-P D3", "CCAR-P D7"]
+          "status": "planned",
+          "domains": ["CCAR-P D4", "CCAR-P D7", "AWS AIP-C01 D4", "AWS AIP-C01 D5"]
         },
         {
           "id": "14-governance-security-compliance",
@@ -141,7 +155,8 @@
           "title": "Governance, Security, Guardrails & Compliance",
           "source": "docs/03-advanced/14-governance-security-compliance.md",
           "output": "03-advanced/14-governance-security-compliance.html",
-          "domains": ["CCAR-P D4", "AWS D3"]
+          "status": "planned",
+          "domains": ["CCAR-P D5", "AWS AIP-C01 D3"]
         },
         {
           "id": "15-stakeholders-ai-lifecycle",
@@ -149,7 +164,8 @@
           "title": "Enterprise Discovery, Stakeholders & AI Lifecycle",
           "source": "docs/03-advanced/15-stakeholders-ai-lifecycle.md",
           "output": "03-advanced/15-stakeholders-ai-lifecycle.html",
-          "domains": ["CCAR-P D5"]
+          "status": "planned",
+          "domains": ["CCAR-P D6", "GCP GenAI Leader D4"]
         }
       ]
     }
