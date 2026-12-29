@@ -49,8 +49,8 @@
           "title": "Context Window: History, Compaction, Deletion & Caching",
           "source": "docs/01-beginner/04-context-window-engineering.md",
           "output": "01-beginner/04-context-window-engineering.html",
-          "status": "planned",
-          "domains": ["CCAR-F D5", "CCAR-P D2"]
+          "status": "published",
+          "domains": ["CCAR-F D5", "CCAR-P D2", "AWS AIP-C01 D4", "GCP GenAI Leader D3"]
         },
         {
           "id": "05-tools-internal-external",
