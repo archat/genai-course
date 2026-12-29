@@ -42,14 +42,20 @@ When you type into a chat app, it looks like a casual back-and-forth text thread
 
 ### The Four Core Message Roles Across Every Provider
 
-Every major AI provider uses the same four conceptual roles, with only minor naming differences:
+Every major AI provider models the same four conceptual roles, though **exact parameter names, turn-ordering rules, and tool-result structures differ in important ways**:
 
 | Conceptual Role | Purpose | Google GenAI (`google-genai`) | Anthropic Messages API | OpenAI Responses API | AWS Bedrock (`Converse`) | LangChain |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **System / Developer** | High-priority rules, persona, guardrails, output rules | `config.system_instruction` | Top-level `system` parameter | `instructions` (or `developer` role) | Top-level `system` list | `SystemMessage` |
+| **System / Developer** | High-priority rules, persona, guardrails, output rules | `config.system_instruction` | Top-level `system` parameter | `instructions` (or `developer` role item) | Top-level `system` list | `SystemMessage` |
 | **User** | End-user input, questions, uploaded files/images | `role="user"` | `role="user"` | `role="user"` | `role="user"` | `HumanMessage` |
 | **Assistant / Model** | Previous replies (and tool call requests) emitted by the LLM | `role="model"` | `role="assistant"` | `role="assistant"` | `role="assistant"` | `AIMessage` |
-| **Tool Result** | Structured output returned by your code after running a tool | `Part.from_function_response(...)` (in `user` turn) | `tool_result` block (in `user` turn) | `function_call_output` item | `toolResult` block (in `user` turn) | `ToolMessage` |
+| **Tool Result** | Structured output returned by your code after running a tool | `Part.from_function_response(...)` (in `user` turn) | `tool_result` block with `tool_use_id` (in `user` turn) | Top-level `function_call_output` item with `call_id` | `toolResult` block with `toolUseId` (in `user` turn) | `ToolMessage` with `tool_call_id` |
+
+#### Key Provider-Specific Differences to Watch For
+- **Message Roles & Turn Ordering:** **Anthropic Messages API** and **AWS Bedrock Converse** require strictly alternating `user` / `assistant` turns starting with `user`, and accept `system` only as a top-level parameter (never inside `messages`). **Google GenAI** uses `role="model"` (not `"assistant"`) and passes system policy via `config.system_instruction`. **OpenAI Responses API** accepts both top-level `instructions` and in-sequence `developer` / `user` / `assistant` input items.
+- **Multimodal Inputs:** **Gemini** natively accepts text, images, PDFs, audio, and video (inline bytes up to ~20 MB total request size, or the Files API for larger/reused media). **Anthropic Claude** supports images (`type="image"`) and PDFs (`type="document"`) via base64, URL, or Files API, but not native raw audio/video in Messages API. **OpenAI Responses** uses `input_image` and `input_file` (with audio supported only on audio-capable models). **AWS Bedrock Converse** uses `image` and `document` blocks, and exact modality support depends on which underlying foundation model you call.
+- **Tool Results:** **Gemini**, **Anthropic**, and **Bedrock Converse** place tool results inside a `role="user"` turn (using `function_response`, `tool_result` + `tool_use_id`, or `toolResult` + `toolUseId`), whereas **OpenAI Responses API** sends tool outputs as top-level `function_call_output` items matched by `call_id`. **LangChain** normalizes tool outputs into a dedicated `ToolMessage` and translates them per provider.
+- **State Management:** **Anthropic Messages API**, **AWS Bedrock Converse**, and **Gemini `generate_content`** are strictly stateless APIs (Gemini's `client.chats.create()` only stores history locally in RAM). **OpenAI Responses API** (`previous_response_id` / `conversations`, `store=True` by default) and **Google's Interactions API** (`previous_interaction_id`) offer optional server-side conversation state.
 
 > [!IMPORTANT]
 > **Why Role Separation Matters for Security:** Models are trained to treat **System / Developer instructions** with higher authority than **User messages** (which may contain untrusted text from customers or scraped web pages). Never concatenate raw user input directly into your `system_instruction`—keep policies in `system` and untrusted data in `user`.
@@ -70,8 +76,9 @@ One of the most common points of confusion when learning GenAI is how multi-turn
 ![Stateless APIs vs. Client Chat Wrappers vs. Server-Side Stateful APIs](../assets/svg/stateless-vs-stateful-apis.svg)
 
 1. **Stateless API (Raw):**
-   The provider stores *nothing* between requests. Your application saves the message list (in memory, Redis, PostgreSQL, etc.) and sends `[System, User1, Model1, User2]` on turn 2.
+   The API does not maintain application-addressable conversation state between requests. Your application saves the message list (in memory, Redis, PostgreSQL, etc.) and sends `[System, User1, Model1, User2]` on turn 2.
    - *Examples:* Gemini `client.models.generate_content()`, Anthropic `client.messages.create()`, AWS Bedrock `converse()`, OpenAI Chat Completions.
+   - *Important clarification:* **Stateless API behavior does NOT automatically guarantee Zero Data Retention (ZDR).** Even when an API stores no conversation session state, providers may still retain request/response payloads temporarily for abuse monitoring, debugging, or—on free/consumer tiers—model improvement, unless your account has an explicit ZDR / no-logging policy and appropriate enterprise terms in place.
 2. **SDK Chat Wrapper (Client-Side State — Looks Stateful, Actually Stateless!):**
    SDK convenience helpers like `client.chats.create()` in `google-genai` let you call `chat.send_message("Next question")` without manually appending to a list. **Crucial reality:** the chat object only keeps a Python list in your local process memory and still sends the full history to the stateless API on every turn! If your server restarts or load-balances across two containers, in-memory chat history vanishes unless you persist it yourself.
 3. **Server-Side Stateful API:**
@@ -79,7 +86,37 @@ One of the most common points of confusion when learning GenAI is how multi-turn
    - *Examples:* OpenAI Responses API (`previous_response_id`, `conversations`), Google Gemini Interactions API (`previous_interaction_id`), and Managed Cloud Agent runtimes (Module 12).
 
 > [!WARNING]
-> **Cost Reality Check on Stateful APIs:** Sending only `previous_response_id` saves *network upload bandwidth*, **not** model context-window token billing! The provider loads the previous turns server-side and feeds them into the model's Prefill phase—so you still pay input tokens for prior turns (discounted only if prompt caching hits).
+> **Cost & Retention Reality Check:** Sending only `previous_response_id` saves *network upload bandwidth*, **not** model context-window token billing—the provider loads prior turns server-side into Prefill (discounted only if prompt caching hits). Conversely, calling a stateless endpoint avoids server-side session state, **not** provider operational logging; ZDR always depends on your tier, configuration, and contractual terms.
+
+### Quick Knowledge Check (Beginner Checkpoint)
+
+Before moving into hands-on code, test your intuition on three quick questions:
+
+**1. Why should you never concatenate untrusted customer text into `system_instruction`?**
+<details>
+<summary>Check Answer & Explanation</summary>
+
+Models are trained to give **System / Developer instructions** higher priority than **User messages**. Putting untrusted customer text into `system_instruction` erases that trust boundary and makes it much easier for prompt injection inside the user's input to override your application rules. Keep policies in `system` and untrusted data inside `user` turns.
+
+</details>
+
+**2. You build a web chatbot using Gemini's `client.chats.create()` without a database. What happens to a user's conversation if your server restarts?**
+<details>
+<summary>Check Answer & Explanation</summary>
+
+**The entire conversation history is lost.** `client.chats.create()` is a *client-side SDK wrapper* that holds the message list in local Python RAM and resends it to Gemini's stateless `generate_content` endpoint on every turn. For production web apps, persist the message history in your own database (e.g., PostgreSQL or Redis) and reload it on each request.
+
+</details>
+
+**3. True or False: Using a stateless API automatically gives you Zero Data Retention (ZDR), while using `previous_response_id` eliminates input-token charges for older turns.**
+<details>
+<summary>Check Answer & Explanation</summary>
+
+**Both parts are False!**
+- **Stateless ≠ ZDR:** A stateless API simply does not keep reusable session state between calls; the provider may still retain logs temporarily for abuse monitoring (or model improvement on free tiers) unless ZDR is explicitly enabled under your plan/contract.
+- **Stateful ≠ Free History:** `previous_response_id` saves upload bandwidth, but the provider still loads prior turns into the model's Prefill phase, so prior turns still count as input tokens (subject to prompt caching discounts).
+
+</details>
 
 ---
 
@@ -347,7 +384,7 @@ turn2 = client.responses.create(
 )
 print("Turn 2 (Stateful):", turn2.output_text.strip())
 
-# --- Pattern B: Explicit Stateless (Required when store=False / ZDR) ---
+# --- Pattern B: Explicit Stateless (Compatible with ZDR when store=False & enterprise ZDR is enabled) ---
 stateless = client.responses.create(
     model=model_id,
     instructions=instructions,
@@ -358,7 +395,7 @@ stateless = client.responses.create(
         {"role": "user", "content": "Which vector extension fits my DB?"},
     ],
 )
-print("Turn 2 (Stateless ZDR):", stateless.output_text.strip())
+print("Turn 2 (Stateless, store=False):", stateless.output_text.strip())
 ```
 
 @tab LangChain
@@ -553,7 +590,7 @@ Under the hood, streaming LLM APIs use **Server-Sent Events (SSE)**—a unidirec
 - **Delta events** (incremental text chunks, thinking chunks, or partial tool-call JSON arguments)
 - **Completion events** (`finish_reason` / `stop_reason` + final `usage_metadata`)
 
-In production, network drops and transient `429 Too Many Requests` / `503 Service Unavailable` errors happen routinely. Wrap API calls in **bounded exponential backoff with jitter**, and only retry **transient** errors (`429`, `500`, `502`, `503`, `504`)—never retry `400 Bad Request` or `401 Unauthorized`!
+In production, network drops and transient `429 Too Many Requests` / `503 Service Unavailable` errors happen routinely. Wrap API calls in **bounded exponential backoff with jitter**, retry **only transient** errors (`429`, `500`, `502`, `503`, `504`—never `400` or `401`), and **never blindly replay a stream after partial tokens have already been printed to the user**, or you will duplicate partial output!
 
 :::tabs
 @tab Google GenAI (Gemini)
@@ -570,21 +607,32 @@ client = genai.Client()
 model_id = os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash")
 
 def stream_with_retry(prompt: str, max_attempts: int = 3) -> str:
+    """Retry transient errors ONLY before the first text chunk is emitted.
+
+    If a stream breaks mid-response after partial text has already been printed,
+    do NOT blindly replay (which duplicates output). Either raise/surface an
+    interruption notice, or—in a UI—send an explicit stream-reset event first.
+    """
     for attempt in range(1, max_attempts + 1):
         collected: list[str] = []
+        emitted_any_chunk = False
         try:
             for chunk in client.models.generate_content_stream(model=model_id, contents=prompt):
                 if chunk.text:
+                    emitted_any_chunk = True
                     print(chunk.text, end="", flush=True)
                     collected.append(chunk.text)
             print()
             return "".join(collected)
         except errors.APIError as exc:
             is_transient = exc.code in (429, 500, 502, 503, 504)
+            if emitted_any_chunk:
+                print("\n[Stream interrupted mid-response; not replaying to avoid duplicate output.]")
+                raise
             if not is_transient or attempt == max_attempts:
                 raise
             delay = (2 ** (attempt - 1)) + random.uniform(0.0, 0.5)
-            print(f"\n[Retry {attempt}/{max_attempts}] HTTP {exc.code}; sleeping {delay:.2f}s...")
+            print(f"[Retry {attempt}/{max_attempts}] HTTP {exc.code} before first token; sleeping {delay:.2f}s...")
             time.sleep(delay)
     return ""
 
@@ -669,7 +717,7 @@ Design API integration boundaries for scale, cost, compliance, and reliability: 
 | Dimension | Stateless API *(Your App Owns State)* | Server-Side Stateful API *(Provider Owns State)* |
 | :--- | :--- | :--- |
 | **Control over Context** | **Full:** Freely edit, delete, redact PII, compact, or branch history at any turn (Module 04). | **Limited:** Harder to surgically prune middle turns or migrate session state out. |
-| **Data Residency & ZDR** | **Cleanest:** Compatible with Zero Data Retention (ZDR) agreements; sensitive history stays in your VPC/DB. | **Requires Compliance Review:** Provider stores conversation payloads on their servers unless disabled (`store=False` reverts to stateless). |
+| **Data Residency & ZDR** | **Prerequisite for ZDR, not a guarantee by itself:** Avoids application-level session storage, but still requires an enterprise tier/contract (and ZDR/no-logging configuration) to prevent temporary abuse/operational retention. | **Requires Compliance Review:** Provider stores conversation payloads on their servers for chaining (`store=True`), which is typically incompatible with strict ZDR unless disabled (`store=False` reverts to stateless). |
 | **Multi-Vendor Portability** | **High:** Standard role/content arrays stored in your own DB can be adapted to backup providers. | **Low:** Vendor-specific `previous_response_id` / session IDs cannot be replayed on another vendor. |
 | **Client Complexity & Bandwidth** | You serialize and send full active context on each turn (pair with Prompt Caching). | Minimal request payloads; convenient when using provider-hosted server-side tool loops or encrypted reasoning continuity. |
 | **Best Fit** | Regulated enterprise apps (healthcare/finance), custom agents with compaction/hooks, multi-model architectures. | Rapid prototypes, thin mobile/edge clients, or workflows tightly coupled to one vendor's hosted tools/containers. |
@@ -714,17 +762,21 @@ sequenceDiagram
 Read each production scenario, diagnose the flaw, and click to expand the architectural solution.
 
 ### Scenario 1: The Regulated Healthcare Chatbot & `previous_response_id`
-> A healthcare SaaS team migrates their patient intake assistant to a Server-Side Stateful API (`previous_response_id` with default server storage enabled) to simplify their frontend code. During a HIPAA security audit, compliance flags the deployment immediately. Why, and what is the fix?
+> A healthcare SaaS team migrates their patient intake assistant to a Server-Side Stateful API (`previous_response_id` with default server storage enabled) using a standard developer API account to simplify their frontend code. During a HIPAA security audit, compliance flags the deployment immediately. Why, and what layers must be addressed?
 
 <details>
 <summary>Reveal Architect's Analysis</summary>
 
-**Root Cause:**
-Server-side stateful APIs persist conversation payloads—which here contain Protected Health Information (PHI)—on the model vendor's servers so future turns can reference `previous_response_id`. Even with a BAA, many healthcare/finance security architectures require **Zero Data Retention (ZDR)** where no PHI is persisted outside the customer's encrypted VPC/database.
+**Root Cause (Three Distinct Compliance Layers):**
+A common architectural mistake is treating "stateless vs. stateful API" as the entire compliance boundary. In reality, HIPAA / regulated workloads require separating **three independent layers**:
+1. **API Conversation State:** Enabling server-side chaining (`previous_response_id` with `store=True`) persists patient Protected Health Information (PHI) in the provider's conversation store, which violates strict data-minimization and Zero Data Retention (ZDR) architectures.
+2. **Provider Operational Retention & Logging:** Even if the team switched to a stateless endpoint or set `store=False`, **stateless API behavior does NOT automatically guarantee Zero Data Retention**. Standard/developer tiers may still retain logs temporarily for abuse/safety monitoring (or use free-tier traffic for model improvement) unless ZDR / no-logging is explicitly enabled on an eligible tier.
+3. **Contractual Data-Processing Requirements:** Sending PHI to *any* external API—stateless or stateful—without an executed **Business Associate Agreement (BAA)** (and Data Processing Addendum / regional data-residency commitments where applicable) is a HIPAA violation regardless of API parameters.
 
 **Fix:**
-- Disable server-side conversation storage (e.g., `store=False` on OpenAI Responses, or use a strictly stateless endpoint like Gemini on Vertex AI / AWS Bedrock Converse with ZDR enabled under your BAA).
-- Persist conversation history inside **your own HIPAA-compliant encrypted database** (with KMS/CMEK encryption, RBAC, and audit logging), and pass only the required active context window on each turn.
+- **Contractual Layer:** Move off standard/consumer developer keys onto a HIPAA-eligible enterprise deployment covered by an executed **BAA** (e.g., Google Cloud Vertex AI, AWS Bedrock, Microsoft Foundry, or an enterprise provider tier with a BAA).
+- **Retention Layer:** Explicitly enable **Zero Data Retention (ZDR)** / zero-logging settings as required by your security policy—do not assume statelessness provides it.
+- **Application State Layer:** Disable server-side session storage (`store=False` or use a stateless API) and persist conversation history strictly inside **your own HIPAA-compliant encrypted database** (CMEK/KMS encryption, RBAC, and audit trails), sending only the active context window per turn.
 
 </details>
 
@@ -767,9 +819,10 @@ The developer interpolated **untrusted user-controlled data** (`user_bio`) direc
 ## 9. Key Takeaways & Companion Lab Scripts
 
 - **Structured Script, Not Raw Strings:** Every Messages API separates high-priority `system` policy from ordered `user` / `model` (`assistant`) / `tool` turns made of typed **Content Parts** (text, images, PDFs, audio, tool calls).
-- **Know Where State Lives:** Distinguish **Stateless APIs** (full control & ZDR-friendly), **SDK Chat Wrappers** (in-memory local lists over stateless APIs), and **Server-Side Stateful APIs** (convenient ID chaining, but still billed for context tokens and subject to data-retention policies).
+- **Know Where State & Retention Live:** Distinguish **Stateless APIs** (full context control, though statelessness alone does *not* guarantee ZDR without enterprise policy/contracts), **SDK Chat Wrappers** (in-memory local lists over stateless APIs), and **Server-Side Stateful APIs** (convenient ID chaining, still billed for context tokens and subject to retention/compliance rules).
+- **Respect Provider Differences:** Roles (`model` vs. `assistant`, strict alternation on Claude/Bedrock), multimodal block types/limits, and tool-result structures (`user` turn blocks vs. OpenAI top-level `function_call_output`) vary across vendors.
 - **Match Transport & Mode to Workload:** Inline bytes for small one-off media; **Files API** for large or multi-turn files; **Streaming (SSE)** for interactive UIs; **Batch API** for high-volume offline jobs (~50% lower cost, async SLA).
-- **Retry Only Transient Errors:** Use exponential backoff with jitter on `429`/`5xx`, never on `400`/`401`.
+- **Retry Safely on Streams:** Use exponential backoff with jitter only on transient errors (`429`/`5xx`) and **only before the first streamed token is emitted** so partial output is never duplicated.
 
 ### Ready-to-Run Companion Files in `labs/02_messages_api/`
 - `labs/02_messages_api/01_roles_and_system_instruction.py` — Comparing behavior with and without `system_instruction` and explicit multi-turn roles.

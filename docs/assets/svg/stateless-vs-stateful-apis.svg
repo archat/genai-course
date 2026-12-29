@@ -38,12 +38,12 @@
 
     <rect x="44" y="250" width="260" height="52" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.3"/>
     <text x="174" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Provider Model Endpoint</text>
-    <text x="174" y="290" text-anchor="middle" font-size="10.5" fill="#1e40af">No session stored between calls</text>
+    <text x="174" y="290" text-anchor="middle" font-size="10.5" fill="#1e40af">No app session state between calls</text>
 
     <text x="44" y="324" font-size="11" font-weight="700" fill="#0f172a">Examples:</text>
     <text x="44" y="341" font-size="10.8" fill="#475569">Gemini generate_content, Claude Messages,</text>
     <text x="44" y="356" font-size="10.8" fill="#475569">AWS Bedrock Converse, OpenAI Chat</text>
-    <text x="44" y="381" font-size="10.8" font-weight="600" fill="#15803d">&#10003; Max control, easy ZDR, full portability</text>
+    <text x="44" y="381" font-size="10.5" font-weight="600" fill="#15803d">&#10003; Max control (ZDR still needs contract)</text>
   </g>
 
   <!-- Column 2: Client-Side Chat Wrapper -->
